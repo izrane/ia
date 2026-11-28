@@ -1,0 +1,2242 @@
+
+
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head><script src="/.nekoweb-api/static/site.js" defer></script>
+    <meta charset="UTF-8">
+ 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ⵉⵣⵔⴰⵏ AI V8.3</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Izran">
+    <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+    <style>
+        /* === THÈME DYNAMIQUE (DARK/LIGHT) === */
+        :root {
+            --bg-primary: #343541;
+            --bg-secondary: #444654;
+            --bg-sidebar: #202123;
+            --text-primary: #ececf1;
+            --text-secondary: #c5c5d2;
+            --border-color: #4d4d4f;
+            --user-msg-bg: #343541;
+            --ai-msg-bg: #444654;
+            --input-bg: #40414f;
+            --accent-color: #10a37f;
+            --accent-hover: #1a7f64;
+            --shadow: 0 0 15px rgba(0,0,0,0.1);
+            --tarifit-font: 'Segoe UI', 'Noto Sans Tifinagh', sans-serif;
+        }
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f7f7f8;
+            --bg-sidebar: #f9f9f9;
+            --text-primary: #353740;
+            --text-secondary: #6e6e80;
+            --border-color: #e5e5e5;
+            --user-msg-bg: #ffffff;
+            --ai-msg-bg: #f7f7f8;
+            --input-bg: #ffffff;
+            --accent-color: #10a37f;
+            --accent-hover: #1a7f64;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-right: 1px solid var(--border-color);
+        }
+        .new-chat-btn, .sidebar-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .new-chat-btn:hover, .sidebar-btn:hover { background: var(--bg-secondary); }
+        .history-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+        .history-item {
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .history-item:hover { background: var(--bg-secondary); }
+        .sidebar-footer { border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+        .main-content { flex: 1; display: flex; flex-direction: column; position: relative; }
+        .chat-header {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-primary);
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 18px;
+        }
+        .icon-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+        .icon-btn.tts-on { color: var(--accent-color); }
+        .icon-btn.tts-off { opacity: 0.45; }
+        .chat-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        .message {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+        .message.user { background: var(--user-msg-bg); }
+        .message.ai { background: var(--ai-msg-bg); }
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .message.user .message-avatar { background: #5436da; }
+        .message.ai .message-avatar { background: var(--accent-color); }
+        .message-content { flex: 1; line-height: 1.6; font-size: 15px; }
+        .input-container {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-primary);
+        }
+        .input-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 15px;
+            resize: none;
+            font-family: inherit;
+        }
+        .chat-input:focus { border-color: var(--accent-color); outline: none; }
+        .send-btn {
+            background: var(--accent-color);
+            border: none;
+            border-radius: 12px;
+            width: 48px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.2rem;
+            transition: background 0.2s;
+        }
+        .send-btn:hover { background: var(--accent-hover); }
+        /* Suggestions */
+        .suggestions-list {
+            position: absolute;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px 12px 0 0;
+            max-height: 250px;
+            overflow-y: auto;
+            display: none;
+            z-index: 100;
+        }
+        .suggestions-list.active { display: block; }
+        .suggestion-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.15s;
+        }
+        .suggestion-item:hover, .suggestion-item.selected { background: var(--bg-primary); border-left: 3px solid var(--accent-color); }
+        .suggestion-fr { color: var(--text-primary); font-weight: 500; }
+        .suggestion-tif { color: var(--accent-color); margin-left: 10px; font-family: var(--tarifit-font); }
+        .suggestion-source { font-size: 0.7rem; opacity: 0.6; margin-left: 8px; }
+        /* Panels */
+        .dictionary-panel, .favorites-panel {
+            position: fixed;
+            right: -450px;
+            top: 0;
+            width: 450px;
+            height: 100vh;
+            background: var(--bg-sidebar);
+            border-left: 1px solid var(--border-color);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+        .dictionary-panel.active, .favorites-panel.active { right: 0; }
+        .panel-header { padding: 15px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .panel-header button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; }
+        .panel-content { flex: 1; overflow-y: auto; padding: 20px; }
+        .search-box { width: 100%; padding: 12px; border-radius: 8px; background: var(--input-bg); color: var(--text-primary); margin-bottom: 15px; border: 1px solid var(--border-color); }
+        .dict-entry { 
+            padding: 12px; 
+            background: var(--bg-secondary); 
+            border-radius: 8px; 
+            margin-bottom: 10px; 
+            border-left: 3px solid var(--accent-color); 
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .dict-entry:hover { transform: translateX(-4px); background: var(--bg-primary); }
+        .dict-word { font-weight: 600; color: var(--accent-color); }
+        .dict-source { font-size: 0.7rem; opacity: 0.8; margin-top: 4px; }
+        /* 🌱 Racines transcrites en tifinagh (TAÏFI, PROVOTELLE, SERHROUAL) + 🌿 apparentes (toutes variantes) */
+        .root-line { font-size: 0.75rem; margin-top: 5px; color: var(--text-secondary); }
+        .root-line .root-tif { font-family: var(--tarifit-font); color: var(--accent-color); font-size: 1.05rem; letter-spacing: 1px; }
+        .root-line .root-lat { opacity: 0.65; font-size: 0.7rem; }
+        .root-line.root-est { font-style: italic; opacity: 0.92; }
+        /* ⵜⵉⴼⵉⵏⴰⵖ ⵏ ⵜⵎⴰⵡⴰⵍⵜ : transcription tifinagh puis latine du mot (toutes variantes) */
+        .word-line { font-size: 0.78rem; margin-top: 4px; color: var(--text-secondary); }
+        .word-line .word-tif { font-family: var(--tarifit-font); color: var(--accent-color); font-size: 1rem; letter-spacing: 1px; }
+        .word-line .word-lat { opacity: 0.65; font-size: 0.7rem; }
+
+        /* ═══════════ 🌱📖 FILTRES « PAR RACINE » ET « PAR LEXIQUE » (Mots / Racines / Lexiques) ═══════════ */
+        .dict-mode-bar { display: flex; gap: 8px; margin: 10px 0 6px 0; }
+        .dict-mode-btn { flex: 1; padding: 8px 10px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .dict-mode-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); font-weight: 600; }
+        .root-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .root-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--border-color); border-radius: 18px; cursor: pointer; font-size: 0.78rem; background: var(--bg-primary); transition: all 0.15s; }
+        .root-chip:hover { border-color: var(--accent-color); transform: translateY(-1px); }
+        .root-chip .root-tif { font-family: var(--tarifit-font); color: var(--accent-color); font-size: 1rem; letter-spacing: 1px; }
+        .root-chip .chip-lat { font-size: 0.68rem; opacity: 0.7; }
+        .root-chip .chip-count { font-size: 0.65rem; opacity: 0.55; }
+        .root-chip.chip-est { font-style: italic; opacity: 0.88; }
+        .root-back { display: block; width: 100%; padding: 8px; margin-bottom: 10px; background: transparent; border: 1px dashed var(--border-color); color: var(--accent-color); border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+        .root-browser-info { font-size: 0.8rem; margin-top: 8px; opacity: 0.85; }
+
+        /* ═══════════ 📖 RECHERCHE PAR LEXIQUE (par variante) ═══════════ */
+        .lex-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+        .lex-card { display: block; width: 100%; text-align: left; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-color); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: inherit; color: var(--text-primary); }
+        .lex-card:hover { transform: translateX(4px); border-color: var(--accent-color); background: var(--bg-primary); }
+        .lex-card .lex-desc { font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px; }
+        .lex-card .lex-stats { font-size: 0.7rem; margin-top: 6px; opacity: 0.85; }
+        .lex-head { margin: 4px 0 10px 0; }
+        .lex-head .lex-desc { font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px; }
+
+        /* ═══════════ 👁️ BOUTON « VOIR PLUS » ═══════════
+           Affichage progressif des résultats : le chat montre 6 résultats puis
+           révèle des lots via « Voir plus » ; le panneau dictionnaire en montre
+           10 puis des lots de 15. Quand tout est affiché, le bouton replie. */
+        .more-result.hidden { display: none; }
+        .results-expandable { width: 100%; }
+        .voir-plus-btn {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            margin-bottom: 4px;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .voir-plus-btn:hover { background: var(--accent-color); color: #fff; }
+        .voir-plus-btn:active { transform: scale(0.98); }
+        
+        /* ═══════════ 🎀 RUBANS DES VARIANTES TAMAZIGHT ═══════════
+           Un ruban (badge tissé) par variante — couleurs conformes aux en-têtes
+           des fichiers dico-*.js : framboise (Atlas), gris métallique (Atlas
+           central), rouge (Blida), bleu ciel (Canaries), orange (Chaoui),
+           violet (Mozabite), brun (Nafusi), blanc (Siwi), argenté (Tachelhit),
+           rose (Tamazir't), bleu indigo (Touareg), turquoise (Tunisie),
+           jaune (Zenaga)… */
+        .badge-var {
+            display: inline-block;
+            padding: 1px 9px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.75;
+            letter-spacing: 0.2px;
+            border: 1px solid rgba(0,0,0,0.28);
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -1px 2px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.3);
+            white-space: nowrap;
+            vertical-align: middle;
+            user-select: none;
+            font-family: inherit;
+        }
+        .badge-neutre { background: var(--bg-primary); color: var(--text-secondary); border: 1px solid var(--border-color); box-shadow: none; }
+        /* 📗 Rif (Serhoual) — vert rifain */
+        .badge-rif { background: linear-gradient(180deg,#a7ffe8 0%,#4fd8b0 28%,#10a37f 55%,#4fd8b0 82%,#a7ffe8 100%); color:#01271c; text-shadow:0 1px 0 rgba(255,255,255,.35); border:1px solid #0b7a5e; box-shadow:inset 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 1px rgba(0,60,40,.3), 0 0 6px rgba(16,163,127,.6); }
+        /* 📘 Rif (vocabulaire) — vert d'eau */
+        .badge-rif2 { background: linear-gradient(180deg,#b2fef7 0%,#5fd6c6 28%,#26a69a 55%,#5fd6c6 82%,#b2fef7 100%); color:#03302c; text-shadow:0 1px 0 rgba(255,255,255,.3); border:1px solid #00796b; box-shadow:inset 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 1px rgba(0,50,45,.3), 0 0 6px rgba(38,166,154,.6); }
+        /* ⬛ Dico ancien — ardoise */
+        .badge-old { background: linear-gradient(180deg,#cfd8dc 0%,#90a4ae 28%,#607d8b 55%,#90a4ae 82%,#cfd8dc 100%); color:#1c262b; border:1px solid #455a64; box-shadow:inset 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 1px rgba(0,20,25,.3), 0 0 6px rgba(96,125,139,.6); }
+        /* 🍓 Atlas (ACF) — ruban framboise #d81b60 (dico-atlas.js) */
+        .badge-atlas-framboise { background: linear-gradient(180deg,#ffc1d9 0%,#f4518f 28%,#d81b60 55%,#f4518f 82%,#ffc1d9 100%); color:#4a0c26; text-shadow:0 1px 0 rgba(255,255,255,.4); border:1px solid #ad1457; box-shadow:inset 0 1px 1px rgba(255,255,255,.7), inset 0 -1px 1px rgba(80,0,30,.35), 0 0 6px rgba(216,27,96,.6); font-weight:700; }
+        /* 🩶 Atlas central — gris métallique #9E9E9E (dico-atlas-central.js) */
+        .badge-atlas-central { background: linear-gradient(180deg,#e8e8e8 0%,#bdbdbd 28%,#9e9e9e 55%,#bdbdbd 82%,#e8e8e8 100%); color:#212121; border:1px solid #757575; box-shadow:inset 0 1px 1px rgba(255,255,255,.75), inset 0 -1px 1px rgba(0,0,0,.25), 0 0 6px rgba(158,158,158,.65); }
+        /* 🔴 Blida — rouge (dico-blida.js) */
+        .badge-blida { background: linear-gradient(180deg,#ff8a80 0%,#ff5252 28%,#e53935 55%,#ff5252 82%,#ff8a80 100%); color:#4a0505; text-shadow:0 1px 0 rgba(255,255,255,.35); border:1px solid #c62828; box-shadow:inset 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 1px rgba(60,0,0,.3), 0 0 6px rgba(229,57,53,.6); }
+        /* 🟦 Canaries — bleu ciel (dico-canaries.js) */
+        .badge-canaries { background: linear-gradient(180deg,#b3e5fc 0%,#4fc3f7 28%,#29b6f6 55%,#4fc3f7 82%,#b3e5fc 100%); color:#06344a; border:1px solid #0288d1; box-shadow:inset 0 1px 1px rgba(255,255,255,.65), inset 0 -1px 1px rgba(0,45,70,.3), 0 0 6px rgba(41,182,246,.6); }
+        /* 🟠 Chaoui — orange des Aurès (dico-chawi1/2.js) */
+        .badge-chawi { background: linear-gradient(180deg,#ffe0b2 0%,#ffb74d 28%,#ff9800 55%,#ffb74d 82%,#ffe0b2 100%); color:#4a2c00; border:1px solid #f57c00; box-shadow:inset 0 1px 1px rgba(255,255,255,.65), inset 0 -1px 1px rgba(70,35,0,.3), 0 0 6px rgba(255,152,0,.6); }
+        /* 🟣 Mozabite — violet du M'zab (dico-moz1/2/3.js) */
+        .badge-moz { background: linear-gradient(180deg,#e1bee7 0%,#ba68c8 28%,#8e24aa 55%,#ba68c8 82%,#e1bee7 100%); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.35); border:1px solid #6a1b9a; box-shadow:inset 0 1px 1px rgba(255,255,255,.45), inset 0 -1px 1px rgba(30,0,40,.35), 0 0 6px rgba(142,36,170,.6); }
+        /* 🟤 Nafusi — brun du Djebel Nafusa (dico-nafusa1.js) */
+        .badge-nafusi { background: linear-gradient(180deg,#d7ccc8 0%,#bcaaa4 28%,#8d6e63 55%,#bcaaa4 82%,#d7ccc8 100%); color:#2b1b15; border:1px solid #6d4c41; box-shadow:inset 0 1px 1px rgba(255,255,255,.6), inset 0 -1px 1px rgba(35,20,15,.3), 0 0 6px rgba(141,110,99,.6); }
+        /* 🤍 Siwi — blanc de l'oasis (dico-siwi.js) */
+        .badge-siwi { background: linear-gradient(180deg,#ffffff 0%,#f2f2f0 28%,#e0e0e0 55%,#f2f2f0 82%,#ffffff 100%); color:#37474f; border:1px solid #bdbdbd; box-shadow:inset 0 1px 1px #ffffff, inset 0 -1px 1px rgba(0,0,0,.12), 0 0 6px rgba(240,240,240,.9); }
+        /* ⚪ Tachelhit — anneau argenté #C0C0C0 (dico-tachelhit.js) */
+        .badge-tachelhit { background: linear-gradient(180deg,#ffffff 0%,#dedede 28%,#c0c0c0 55%,#dedede 82%,#ffffff 100%); color:#212121; border:1px solid #9e9e9e; box-shadow:inset 0 1px 1px #ffffff, inset 0 -1px 1px rgba(0,0,0,.15), 0 0 6px rgba(192,192,192,.75); }
+        /* 🌸 Tamazir't — rose de Sened (dico-tamazirt.js) */
+        .badge-tamazirt { background: linear-gradient(180deg,#ffd9e8 0%,#ff9ec7 28%,#f48fb1 55%,#ff9ec7 82%,#ffd9e8 100%); color:#4a0c26; border:1px solid #ec6995; box-shadow:inset 0 1px 1px rgba(255,255,255,.7), inset 0 -1px 1px rgba(90,0,40,.3), 0 0 6px rgba(244,143,177,.6); }
+        /* 🔵 Touareg — bleu indigo (dico-touareg1/2.js) */
+        .badge-touareg { background: linear-gradient(180deg,#c5cae9 0%,#7986cb 28%,#3949ab 55%,#7986cb 82%,#c5cae9 100%); color:#fff; text-shadow:0 1px 1px rgba(0,0,0,.35); border:1px solid #283593; box-shadow:inset 0 1px 1px rgba(255,255,255,.45), inset 0 -1px 1px rgba(10,15,60,.35), 0 0 6px rgba(57,73,171,.6); }
+        /* 🩵 Tunisie — turquoise (dico-tunisie.js) */
+        .badge-tunisie { background: linear-gradient(180deg,#b2ebf2 0%,#4dd0e1 28%,#26c6da 55%,#4dd0e1 82%,#b2ebf2 100%); color:#00363d; border:1px solid #00acc1; box-shadow:inset 0 1px 1px rgba(255,255,255,.65), inset 0 -1px 1px rgba(0,55,60,.3), 0 0 6px rgba(38,198,218,.6); }
+        /* 🟨 Zenaga — jaune (dico-zenaga.js) */
+        .badge-zenaga { background: linear-gradient(180deg,#fff9c4 0%,#fdd835 28%,#fbc02d 55%,#fdd835 82%,#fff9c4 100%); color:#4a3d00; border:1px solid #f9a825; box-shadow:inset 0 1px 1px rgba(255,255,255,.7), inset 0 -1px 1px rgba(75,60,0,.3), 0 0 6px rgba(251,192,45,.6); }
+        
+        /* Légende des rubans dans le panneau dictionnaire */
+        .variants-legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; padding: 10px; background: var(--bg-secondary); border-radius: 8px; }
+        .variants-legend:empty { display: none; }
+        .variants-legend .legend-title { width: 100%; font-size: 0.72rem; color: var(--text-secondary); margin-bottom: 2px; }
+        
+        .favorites-list { flex: 1; overflow-y: auto; padding: 12px; }
+        .favorite-item { 
+            background: rgba(255,255,255,0.08); 
+            border-radius: 10px; 
+            padding: 12px; 
+            margin-bottom: 8px; 
+            cursor: pointer; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            transition: all 0.2s;
+        }
+        .favorite-item:hover { background: var(--bg-primary); transform: translateX(4px); }
+        .favorite-question { font-size: 0.85rem; font-weight: 500; flex: 1; }
+        .remove-fav { background: none; border: none; color: #dc3545; cursor: pointer; font-size: 1.2rem; padding: 0 8px; }
+        
+        /* MODAL IFRAME */
+        .iframe-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            z-index: 4000;
+            backdrop-filter: blur(5px);
+        }
+        .iframe-modal.active { 
+            display: flex; 
+        }
+        .iframe-container {
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent-color);
+            border-radius: 15px;
+            width: 90%;
+            height: 90%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.3);
+        }
+        .iframe-header { 
+            display: flex; 
+            justify-content: space-between; 
+            padding: 12px 20px; 
+            background: var(--bg-sidebar);
+            border-bottom: 1px solid var(--border-color);
+        }
+        #iframeTitle {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        .iframe-actions { 
+            display: flex; 
+            gap: 12px; 
+        }
+        .iframe-btn { 
+            background: var(--accent-color); 
+            color: white; 
+            border: none; 
+            padding: 6px 15px; 
+            border-radius: 6px; 
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .iframe-btn:hover { 
+            background: var(--accent-hover);
+            transform: scale(1.02);
+        }
+        #contentFrame { 
+            flex: 1; 
+            width: 100%; 
+            border: none;
+            background: white;
+        }
+        
+        .share-result-btn, .tts-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 12px;
+            margin-top: 8px;
+            margin-right: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .share-result-btn:hover, .tts-btn:hover { background: var(--accent-color); border-color: var(--accent-color); }
+        .tts-btn { border-radius: 50%; width: 32px; height: 32px; justify-content: center; margin-top: 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .typing-indicator span { display: inline-block; width: 8px; height: 8px; background: var(--text-secondary); border-radius: 50%; margin: 0 2px; animation: bounce 1.4s infinite; }
+        @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+        .loading-indicator { text-align: center; padding: 40px; color: var(--text-secondary); }
+        .result-count { font-size: 0.85rem; color: var(--accent-color); margin-bottom: 12px; }
+        /* Bouton-group pour les outils */
+        .button-group {
+            display: flex;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        @media (max-width: 768px) { 
+            .sidebar { display: none; } 
+            .dictionary-panel, .favorites-panel { width: 100%; right: -100%; }
+            .button-group { gap: 5px; padding: 8px 12px; }
+            .icon-btn { padding: 6px 10px; font-size: 1rem; }
+            .iframe-container { width: 95%; height: 85%; }
+        }
+    </style>
+</head>
+<body>
+<aside class="sidebar">
+    <button class="new-chat-btn" onclick="newChat()"><span>+</span><span>Nouvelle conversation</span></button>
+    <div class="history-list" id="historyList"></div>
+    <div class="sidebar-footer">
+        <div class="sidebar-btn" onclick="toggleDictionary()"><span>📚</span><span>Dictionnaire</span></div>
+        <div class="sidebar-btn" onclick="window.openRootBrowser()"><span>🌱</span><span>Racines</span></div>
+        <div class="sidebar-btn" onclick="window.openLexiconBrowser()"><span>📖</span><span>Lexiques</span></div>
+        <div class="sidebar-btn" onclick="clearChat()"><span>🗑️</span><span>Effacer</span></div>
+        <div class="sidebar-btn" onclick="toggleFavorites()"><span>⭐</span><span>Favoris</span></div>
+        <div class="sidebar-btn" onclick="toggleTheme()"><span id="themeIcon">🌓</span><span id="themeText">Mode clair</span></div>
+        <div class="sidebar-btn" onclick="toggleAutoTTS()"><span id="autoTtsIcon">🔊</span><span id="autoTtsText">TTS automatique : activé</span></div>
+        <div class="sidebar-btn" onclick="showAbout()"><span>ℹ️</span><span>À propos</span></div>
+    </div>
+</aside>
+<main class="main-content">
+    <header class="chat-header">
+        <a class="icon-btn" href="/" target="_blank">🏠</a>
+                               <button class="icon-btn iframe-trigger" title="📤 ⴰⵎⴰⵣⵉⵖ Social" data-url="https://social.melodyno.com//search" data-title="📤 ⴰⵎⴰⵣⵉⵖ Social">📤</button>
+        <button class="icon-btn iframe-trigger" title="🎥 Izran Melody" data-url="https://cat-ai.nekoweb.org/izran/" data-title="🎥 Izran NaRif Music">🎥</button>
+        <button class="icon-btn iframe-trigger" title="🎵 Mazika" data-url="https://cat-ai.nekoweb.org/mazika.html" data-title="🎵 Mazika">🎵</button>
+        <button class="icon-btn iframe-trigger" title="🗺️ Map Karta" data-url="https://cat-ai.nekoweb.org/map.html" data-title="🗺️ Map Karta">🗺️</button>
+        <button class="icon-btn" onclick="toggleFavorites()">⭐</button>
+        <button class="icon-btn" onclick="toggleDictionary()">📚</button>
+        <button class="icon-btn tts-on" id="autoTtsBtn" onclick="toggleAutoTTS()" title="Lecture automatique : activée">🔊</button>
+        <button class="icon-btn" onclick="toggleTheme()">🌓</button>
+    </header>
+    
+    <!-- Button-group pour les outils -->
+    <div class="button-group">
+ <button class="icon-btn iframe-trigger" title="🔍 Search-Ai" data-url="https://web.melodyno.com" data-title="🔍 Search-Ai">🔍 Web</button>
+<button class="icon-btn iframe-trigger" title="🎨 Tsawer-Ai - Générateur d'images 4K" data-url="https://cat-ai.nekoweb.org/tsawer-ai/index.html" data-title="🎨 Tsawer-Ai 4K">🎨 Art</button>
+ <button class="icon-btn iframe-trigger" title="🎮 Jeux en ligne" data-url="https://cat-ai.nekoweb.org/jeux/index.html" data-title="🎮 Jumanja - Jeux en ligne">🎮Jeu</button>
+ <button class="icon-btn iframe-trigger" title="📖 Quran Kareem" data-url="https://quran.com/ar/al-fatihah" data-title="📖 Quran Kareem">📖 Quran</button>
+    </div>
+    <div id="ww_253f592117957" v='1.3' loc='auto' a='{"t":"ticker","lang":"fr","sl_lpl":1,"ids":[],"font":"Arial","sl_ics":"one_a","sl_sot":"celsius","cl_bkg":"image","cl_font":"#FFFFFF","cl_cloud":"#FFFFFF","cl_persp":"#81D4FA","cl_sun":"#FFC107","cl_moon":"#FFC107","cl_thund":"#FF5722"}'>Plus de prévisions: <a href="https://meteolongue.com/paris_meteo_25_jours/" id="ww_253f592117957_u" target="_blank">Meteo a 25 jours</a></div><script async src="https://app3.weatherwidget.org/js/?id=ww_253f592117957"></script><br>
+    <div class="chat-container" id="chatContainer">
+        <div class="welcome-screen" id="welcomeScreen" style="text-align:center; padding:40px;">
+            <h1 style="font-size:32px; margin-bottom:16px;">ⵉⵣⵔⴰⵏ AI V8.3</h1>
+            <p style="margin-bottom:8px;">Assistant Tamazight/Tifinagh intelligent</p>
+            <p style="font-size:14px; opacity:0.8;">Traduction • Suggestions • Indexation complète • Rubans par variante • Racines 🌱🌿 • ⵜⵉⴼⵉⵏⴰⵖ + latin • Lexiques 📖</p>
+           <p style="font-size:14px; margin-top:12px;"><center><table><tr><td>
+<div class="a2a_kit a2a_kit_size_32 a2a_default_style">
+<a class="a2a_dd" href="https://www.addtoany.com/share"></a>
+<a class="a2a_button_email"></a>
+<a class="a2a_button_whatsapp"></a>
+<a class="a2a_button_facebook"></a>
+<a class="a2a_button_x"></a>
+</div>
+<script defer src="https://static.addtoany.com/menu/page.js"></script></td></tr></table></center></p>
+ <p style="font-size:14px; margin-top:12px;"><center><a href="https://i.melodyno.com/link/3c6" target="_blank">⬇️ App officiel pour android</a></center></p>
+            <div class="loading-indicator" id="loadingIndicator">⏳ Chargement du dictionnaire intelligent...</div>
+        </div>
+    </div>
+    <div class="input-container">
+        <div class="input-wrapper">
+            <textarea class="chat-input" id="userInput" placeholder="Tapez un mot, une expression ou une phrase..." rows="1"></textarea>
+            <button class="send-btn" onclick="sendMessage()">➤</button><br>
+        </div>
+        <div class="suggestions-list" id="suggestionsList"></div>
+    </div>
+    </main>
+<!-- Panels -->
+<div id="dictionaryPanel" class="dictionary-panel">
+    <div class="panel-header"><div class="panel-title">📚 Dictionnaire Intelligent</div><button onclick="toggleDictionary()">×</button></div>
+    <div class="panel-content">
+        <input type="text" id="dictSearch" class="search-box" placeholder="Rechercher un mot ou une expression...">
+        <!-- 🌱📖 Filtres dédiés du panneau : Mots / Racines / Lexiques -->
+        <div id="dictModeBar" class="dict-mode-bar">
+            <button id="dictModeWords" class="dict-mode-btn active" onclick="window.setDictMode('words')">🔤 Mots</button>
+            <button id="dictModeRoots" class="dict-mode-btn" onclick="window.setDictMode('roots')">🌱 Racines</button>
+            <button id="dictModeLex" class="dict-mode-btn" onclick="window.setDictMode('lex')">📖 Lexiques</button>
+        </div>
+        <div id="variantsLegend" class="variants-legend"></div>
+        <div id="dictResults"></div>
+    </div>
+</div>
+<div id="favoritesPanel" class="favorites-panel">
+    <div class="panel-header"><div class="panel-title">⭐ Mes Favoris</div><button onclick="toggleFavorites()">×</button></div>
+    <div class="panel-content">
+        <div id="favoritesList" class="favorites-list"></div>
+        <button onclick="clearAllFavorites()" style="width:100%; padding:10px; margin-top:10px; background:#dc3545; color:white; border:none; border-radius:8px; cursor:pointer;">🗑️ Effacer tous les favoris</button>
+    </div>
+</div>
+<!-- Modal IFRAME CORRIGÉ -->
+<div id="iframeModal" class="iframe-modal">
+    <div class="iframe-container" onclick="event.stopPropagation()">
+        <div class="iframe-header">
+            <div id="iframeTitle">📦 Outil externe</div>
+            <div class="iframe-actions">
+                <button class="iframe-btn" id="reloadFrame" title="Recharger">↻</button>
+                <button class="iframe-btn" id="closeIframeBtn" title="Fermer">✕</button>
+            </div>
+        </div>
+        <iframe id="contentFrame" src="about:blank" 
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-pointer-lock allow-modals"
+            allow="autoplay; encrypted-media; picture-in-picture; downloads; fullscreen">
+        </iframe>
+    </div>
+</div>
+<script>
+// ==================== DÉCLARATION DE FONCTIONS GLOBALES ====================
+
+// ==================== INDEXATION INTELLIGENTE MULTI-SOURCES ====================
+let searchIndex = { words: {}, phrases: {}, ngrams: {}, roots: {} };
+let isIndexReady = false;
+
+// ==================== 🎀 RUBANS DES VARIANTES TAMAZIGHT ====================
+// Un ruban de couleur par variante — les couleurs documentées dans les en-têtes
+// des fichiers dico-*.js sont respectées (framboise pour dico-atlas.js, anneau
+// argenté #C0C0C0 pour dico-tachelhit.js, turquoise pour dico-tunisie.js, etc.).
+const VARIANT_RIBBONS = {
+    // Sources historiques (déjà présentes) — rubans verts/ardoise
+    '📗 Rif (Serhoual)':     { cls: 'badge-rif',            color: '#10a37f', title: "Tarifit des Ayt Seid — SERHOUAL, Dictionnaire tarifit-français (Rif)" },
+    '📘 Rif (vocabulaire)': { cls: 'badge-rif2',           color: '#26a69a', title: 'Vocabulaire rifain du quotidien (latin + tifinagh)' },
+    '⬛ Dico ancien':        { cls: 'badge-old',            color: '#607d8b', title: 'Dictionnaire ancien français → tamazight (tifinagh)' },
+    // 🎀 Variantes ajoutées — un ruban chacune
+    '🍓 Atlas (ACF)':       { cls: 'badge-atlas-framboise', color: '#d81b60', title: "Tamazight de l'Atlas — Zaouiat Ahansal (Atlas Cultural Foundation)" },
+    '🩶 Atlas central':     { cls: 'badge-atlas-central',   color: '#9E9E9E', title: 'Tamazight de l\'Atlas central — TAÏFI 1991' },
+    '🔴 Blida':             { cls: 'badge-blida',           color: '#e53935', title: 'Tachelhit de l\'Atlas blidéen — EL ARIFI 2016' },
+    '🟦 Canaries':          { cls: 'badge-canaries',        color: '#29b6f6', title: 'Parler lanzaroteño — îles Canaries (terre des Guanches)' },
+    '🟠 Chaoui':            { cls: 'badge-chawi',           color: '#ff9800', title: 'Chaoui des Aurès' },
+    '🟣 Mozabite':          { cls: 'badge-moz',             color: '#8e24aa', title: 'Tumzabt du M\'zab (ASPT 2015)' },
+    '🟤 Nafusi':            { cls: 'badge-nafusi',          color: '#8d6e63', title: 'Nafusi du Djebel Nafusa (Libye)' },
+    '🤍 Siwi':              { cls: 'badge-siwi',            color: '#e0e0e0', title: 'Siwi — oasis de Siwa (Égypte)' },
+    '⚪ Tachelhit':         { cls: 'badge-tachelhit',       color: '#C0C0C0', title: 'Tachelhit (tasusiyt) du Souss' },
+    "🌸 Tamazir't":         { cls: 'badge-tamazirt',        color: '#f48fb1', title: 'Zenatia de Qalaat Es-Sened (Tunisie) — PROVOTELLE 1911' },
+    '🔵 Touareg':           { cls: 'badge-touareg',         color: '#3949ab', title: 'Touareg — MASQUERAY 1893' },
+    '🩵 Tunisie':           { cls: 'badge-tunisie',         color: '#26c6da', title: 'Mots tunisiens d\'origine amazighe — MEJRISSI 2015' },
+    '🩵 Tunisie*':          { cls: 'badge-tunisie',         color: '#26c6da', title: 'Mots souvent pris pour amazighes (tableau 2, MEJRISSI 2015)' },
+    '🟨 Zenaga':            { cls: 'badge-zenaga',          color: '#fbc02d', title: 'Zenaga des Trarza — FAIDHERBE 1877 (Sénégal/Mauritanie)' }
+};
+let variantCounts = {};
+
+// Retrouve le ruban d'une source par son libellé
+function ribbonFor(sourceLabel) { return sourceLabel ? (VARIANT_RIBBONS[sourceLabel] || null) : null; }
+
+// Badge HTML du ruban (utilisé dans le chat, le panneau dictionnaire et les suggestions)
+function badgeHtml(sourceLabel) {
+    if (!sourceLabel) return '';
+    const r = VARIANT_RIBBONS[sourceLabel];
+    if (r) {
+        return `<span class="badge-var ${r.cls}" title="${escapeHtml(r.title || ('Variante : ' + sourceLabel))}">${escapeHtml(sourceLabel)}</span>`;
+    }
+    return `<span class="badge-var badge-neutre" title="Source : ${escapeHtml(sourceLabel)}">${escapeHtml(sourceLabel)}</span>`;
+}
+
+// Légende des rubans affichée en haut du panneau dictionnaire
+function renderVariantsLegend() {
+    const legend = document.getElementById('variantsLegend');
+    if (!legend) return;
+    const labels = Object.keys(variantCounts);
+    if (!labels.length) { legend.innerHTML = ''; return; }
+    let html = '<span class="legend-title">🎀 Rubans des variantes tamazight — cliquez sur un ruban pour ouvrir son lexique 📖</span>';
+    html += labels.map(l => {
+        const cnt = variantCounts[l];
+        const r = VARIANT_RIBBONS[l];
+        const inner = `${escapeHtml(l)} <span style="opacity:.65;">· ${cnt}</span>`;
+        const click = `window.openLexicon('${escapeHtml(l).replace(/'/g, "\\'")}')`;
+        return r
+            ? `<span class="badge-var ${r.cls}" style="cursor:pointer;" onclick="${click}" title="${escapeHtml(r.title || ('Variante : ' + l))} — ${cnt} entrées indexées — ouvrir le lexique">${inner}</span>`
+            : `<span class="badge-var badge-neutre" style="cursor:pointer;" onclick="${click}" title="${cnt} entrées indexées — ouvrir le lexique">${inner}</span>`;
+    }).join(' ');
+    legend.innerHTML = html;
+}
+
+// Normalisation du texte
+function normalizeText(text) {
+    if (!text) return '';
+    return String(text)
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^\w\s\u2D30-\uD7FF]/g, ' ');
+}
+
+// Extrait les mots-clés
+function extractKeywords(text) {
+    if (!text) return [];
+    const normalized = normalizeText(text);
+    return normalized.split(/[\s,;:!?()[\]{}'""]+/).filter(w => w.length > 1);
+}
+
+// ==================== 🌱 RACINES LATINES → TIFINAGH ====================
+// Transcrit l'alphabet latin en tifinagh ⵜⵉⴼⵉⵏⴰⵖ : notations TAÏFI 1991
+// (racines consonantiques : BD, GMS, BHN…), PROVOTELLE 1911 (r', t', d',
+// ou, kh, ch…) et SERHROUAL 2001 (rifain : « 3 » = ʿayn → ⵄ).
+// Les digrammes sont traités avant les lettres simples ; les
+// caractères déjà en tifinagh, les espaces et la ponctuation passent tels quels.
+const LATIN_TIF_DIGRAPHS = [
+    ['gh', 'ⵖ'], ['kh', 'ⵅ'], ['ch', 'ⵛ'], ['sh', 'ⵛ'], ['ph', 'ⴼ'],
+    ['ou', 'ⵓ'], ['eo', 'ⴻ'], ['ae', 'ⴰ'],
+    ["r'", 'ⵕ'], ["t'", 'ⵟ'], ["d'", 'ⴹ'], ["s'", 'ⵚ'], ["z'", 'ⵥ']
+];
+const LATIN_TIF_SINGLE = {
+    a: 'ⴰ', 'â': 'ⴰ', 'à': 'ⴰ', 'ä': 'ⴰ', 'á': 'ⴰ',
+    b: 'ⴱ', p: 'ⴲ', v: 'ⵠ',
+    c: 'ⵛ', 'ç': 'ⵙ',
+    d: 'ⴷ', 'ḍ': 'ⴹ', 'ḏ': 'ⴷ',
+    e: 'ⴻ', 'ë': 'ⴻ', 'ǝ': 'ⴻ', 'ə': 'ⴻ', 'é': 'ⴻ', 'è': 'ⴻ', 'ê': 'ⴻ',
+    f: 'ⴼ',
+    g: 'ⴳ',
+    'ɣ': 'ⵖ', 'γ': 'ⵖ', 'ġ': 'ⵖ',
+    h: 'ⵀ', 'ḥ': 'ⵃ', 'ḫ': 'ⵅ', 'ḵ': 'ⵅ', 'ẖ': 'ⵅ', x: 'ⵅ',
+    i: 'ⵉ', 'ï': 'ⵉ', 'î': 'ⵉ',
+    j: 'ⵊ', 'ž': 'ⵊ', 'ǰ': 'ⵊ',
+    k: 'ⴽ',
+    l: 'ⵍ', m: 'ⵎ', n: 'ⵏ',
+    o: 'ⵓ', 'ô': 'ⵓ', 'ö': 'ⵓ',
+    q: 'ⵇ',
+    r: 'ⵔ', 'ṛ': 'ⵕ', 'ř': 'ⵕ',
+    s: 'ⵙ', 'ṣ': 'ⵚ', 'ŝ': 'ⵚ', 'š': 'ⵛ',
+    t: 'ⵜ', 'ṭ': 'ⵟ', 'ṯ': 'ⵜ',
+    u: 'ⵓ', 'û': 'ⵓ', 'ü': 'ⵓ',
+    w: 'ⵡ',
+    y: 'ⵢ', 'ÿ': 'ⵢ',   // mozabite (dico-moz1/2/3)
+    z: 'ⵣ', 'ẓ': 'ⵥ', 'ź': 'ⵥ',
+    'ʿ': 'ⵄ', 'ɛ': 'ⵄ', '3': 'ⵄ'
+};
+
+// latinToTifinagh('BD') → 'ⴱⴷ' · latinToTifinagh("R'LCH") → 'ⵕⵍⵛ'
+function latinToTifinagh(text) {
+    if (text == null) return '';
+    const src = String(text);
+    let out = '';
+    for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (/[\u2D30-\u2D7F]/.test(ch)) { out += ch; continue; }   // déjà en tifinagh
+        if (!/\p{L}/u.test(ch) && ch !== "'" && ch !== '’' && ch !== 'ʼ' && ch !== 'ʿ' && ch !== 'ʾ' && ch !== '3') {
+            out += ch; continue;                                    // espaces, ponctuation, chiffres
+        }
+        const rest = src.slice(i);
+        let matched = false;
+        for (const [dig, tif] of LATIN_TIF_DIGRAPHS) {
+            if (rest.slice(0, dig.length).toLowerCase() === dig) {
+                out += tif; i += dig.length - 1; matched = true; break;
+            }
+        }
+        if (matched) continue;
+        const low = ch.toLowerCase();
+        // w / u après g, b, k, x, gh, kh suivi d'une consonne ou d'une fin → ⵯ (labialisation)
+        if ((low === 'w' || low === 'u') && /(?:ⴳ|ⴱ|ⴽ|ⵅ|ⵖ)$/.test(out)) {
+            const nxt = src[i + 1];
+            if (!nxt || !/[aeiouyâàäáëéèêïîöôûü]/i.test(nxt)) { out += 'ⵯ'; continue; }
+        }
+        out += LATIN_TIF_SINGLE[low] || '';
+    }
+    return out;
+}
+
+// ⵜⵉⴼⵉⵏⴰⵖ ⵏ ⵜⵎⴰⵡⴰⵍⵜ : transcription tifinagh du mot amazigh de chaque
+// variante. Priorité au tifinagh fourni par la source (Tachelhit, Blida,
+// Rif vocabulaire, Dico ancien) ; sinon transcription automatique via
+// latinToTifinagh, nettoyée aux seuls caractères tifinagh (ⵜⵉⴼⵉⵏⴰⵖ).
+function wordTifinagh(tzWord, srcTif) {
+    if (srcTif != null && /[\u2D30-\u2D7F]/.test(String(srcTif))) {
+        return String(srcTif).replace(/[^\u2D30-\u2D7F ]/g, '').replace(/\s+/g, ' ').trim();
+    }
+    if (tzWord == null) return '';
+    const w = String(tzWord).trim();
+    if (w && /^[\u2D30-\u2D7F\s]+$/.test(w)) return w.replace(/\s+/g, ' ').trim();
+    return latinToTifinagh(w).replace(/[^\u2D30-\u2D7F ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+// Champs « transcription tifinagh puis latine » portés par chaque entrée :
+// wordTif = forme tifinagh du mot amazigh, wordLat = forme latine (source).
+function tzWordFields(tzWord, srcTif) {
+    const w = String(tzWord == null ? '' : tzWord).trim();
+    if (!w && !(srcTif && String(srcTif).trim())) return null;
+    const tif = wordTifinagh(w, srcTif);
+    if (!tif) return null;
+    return { wordTif: tif, wordLat: /^[\u2D30-\u2D7F\s]+$/.test(w) ? '' : w };
+}
+
+// 🌿 Racine apparente (toutes variantes sans racine documentée) : la
+// plupart des dictionnaires n'en documentent pas — on déduit le squelette
+// consonantique du mot amazigh « propre » (voyelles ⴰ ⴻ ⵉ ⵓ retirées).
+// Estimation clairement étiquetée « Racine apparente », distincte des 🌱.
+const TG_FR_STOP = new Set(['pi', 'masc', 'fém', 'fem', 'pl', 'et', 'de', 'du',
+    'des', 'le', 'la', 'les', 'un', 'une', 'se', 'dit', 'non', 'ni', 'ou', 'est']);
+function deriveApparentRoot(tg) {
+    if (tg == null) return null;
+    const text = String(tg).replace(/[\u2019\u02BC]/g, "'");
+    for (let tok of text.split(/[,;]/)) {
+        let w = (tok.trim().split(/\s+/)[0] || '').replace(/^[.\s()'-]+|[.\s()'-]+$/g, '');
+        if (w.length < 3 || w.indexOf('-') >= 0) continue;   // « Sais-tu » → français
+        const low = w.toLowerCase();
+        if (/[éèêëàâùûç]/i.test(low)) continue;              // mot français
+        if (TG_FR_STOP.has(low)) continue;
+        const tif = latinToTifinagh(low);
+        let sk = '';
+        for (const c of tif) { if (c !== 'ⴰ' && c !== 'ⴻ' && c !== 'ⵉ' && c !== 'ⵓ') sk += c; }
+        if (sk.length >= 2 && sk.length <= 6) {
+            let lat = '';
+            for (const c of low) { if (/[aeiouâàäáëéèêïîöôûü']/.test(c)) continue; lat += c; }
+            if (lat.length >= 2) return { latin: lat, tif: sk };
+        }
+    }
+    return null;
+}
+
+// 🌱 Index des racines : forme latine ET forme tifinagh → mots de la racine.
+// Permet la recherche par racine (« BD », « GMS », « ⵕⵍⵛ »…).
+function registerRoot(rootLatin, word, translation, sourceName, rootEst, rootTifOverride, wordFields) {
+    const rootTif = rootTifOverride || latinToTifinagh(rootLatin);
+    const keys = new Set([normalizeText(rootLatin), normalizeText(rootTif)]);
+    for (const rk of keys) {
+        if (!rk || rk.replace(/\s+/g, '').length < 2) continue;
+        if (!searchIndex.roots[rk]) searchIndex.roots[rk] = [];
+        searchIndex.roots[rk].push(Object.assign({
+            original: word,
+            translation: translation,
+            source: sourceName,
+            root: rootLatin,
+            rootTif: rootTif,
+            rootEst: !!rootEst,
+            isPhrase: false
+        }, wordFields || {}));
+        if (rootEst && searchIndex.rootEstKeys) searchIndex.rootEstKeys.add(rk);
+    }
+}
+
+// ⵜⵉⴼⵉⵏⴰⵖ : indexe aussi la forme tifinagh du mot amazigh. Chercher
+// « ⴰⵏⴰⴱⴷⵓ » ou « ⴱⴰⴱⴰ » retrouve le mot latin de n'importe quelle variante,
+// même quand la source ne fournit pas de tifinagh (transcription auto).
+function indexTifinaghForm(wordTif, wordLat, key, value, sourceName, fields, isPhrase) {
+    if (!wordTif) return;
+    const normTif = normalizeText(wordTif);
+    if (normTif.replace(/\s+/g, '').length < 2) return;
+    if (normTif === normalizeText(key) || normTif === normalizeText(value)) return;
+    if (!searchIndex.words[normTif]) searchIndex.words[normTif] = [];
+    const latIsKey = wordLat && normalizeText(wordLat) === normalizeText(key);
+    searchIndex.words[normTif].push(Object.assign({
+        original: latIsKey ? key : (wordLat || value),
+        translation: latIsKey ? value : key,
+        source: sourceName,
+        isPhrase: !!isPhrase,
+        rowSide: 'mirror'
+    }, fields));
+}
+
+
+// Ajoute une entrée à l'index
+// Ajoute une entrée à l'index (extra.root = racine latine, transcrite en tifinagh)
+function addToIndex(key, value, sourceName, extra) {
+    if (!key || !value) return;
+    // 🌿 Racine apparente (TOUTES les variantes) : si la source ne documente
+    // pas de racine, on déduit le squelette consonantique du mot amazigh
+    // latin identifié (wordLat) — Atlas, Blida, Canaries, Chaoui, Mozabite,
+    // Nafusi, Siwi, Tachelhit, Tunisie, Zenaga, Rif… 🌱 reste prioritaire.
+    if (extra && !extra.root && extra.wordLat) {
+        const app = deriveApparentRoot(String(extra.wordLat));
+        if (app) extra = Object.assign({}, extra, { root: app.latin, rootTif: app.tif, rootEst: true });
+    }
+    const rootLatin = extra && extra.root ? String(extra.root).trim() : '';
+    const rootTif = rootLatin ? (extra && extra.rootTif ? String(extra.rootTif) : latinToTifinagh(rootLatin)) : '';
+    const rootFields = rootLatin ? { root: rootLatin, rootTif: rootTif, rootEst: !!(extra && extra.rootEst) } : {};
+    // ⵜⵉⴼⵉⵏⴰⵖ puis latin : transcription du mot amazigh (source ou auto)
+    const wordTif = extra && extra.wordTif ? String(extra.wordTif).trim() : '';
+    const wordLat = extra && extra.wordLat != null ? String(extra.wordLat).trim() : '';
+    const wordFields = wordTif ? { wordTif: wordTif, wordLat: wordLat } : {};
+    const normalizedKey = normalizeText(key);
+    const normalizedValue = normalizeText(value);
+    
+    if (!searchIndex.words[normalizedKey]) {
+        searchIndex.words[normalizedKey] = [];
+    }
+    searchIndex.words[normalizedKey].push(Object.assign({
+        original: key,
+        translation: value,
+        source: sourceName,
+        isPhrase: key.includes(' ') && key.length > 15,
+        rowSide: 'primary'
+    }, rootFields, wordFields));
+    
+    // Index inversé
+    if (normalizedValue !== normalizedKey && normalizedValue.length > 0) {
+        if (!searchIndex.words[normalizedValue]) {
+            searchIndex.words[normalizedValue] = [];
+        }
+        searchIndex.words[normalizedValue].push(Object.assign({
+            original: value,
+            translation: key,
+            source: sourceName,
+            isPhrase: value.includes(' ') && value.length > 15,
+            rowSide: 'mirror'
+        }, rootFields, wordFields));
+    }
+    
+    // 🌱 Racine indexée (recherche par racine latine ou tifinagh)
+    if (rootLatin) registerRoot(rootLatin, key, value, sourceName, !!(extra && extra.rootEst), extra ? extra.rootTif : null, wordFields);
+    // ⵜⵉⴼⵉⵏⴰⵖ : recherche directe par la forme tifinagh du mot
+    if (wordTif) indexTifinaghForm(wordTif, wordLat, key, value, sourceName, Object.assign({}, rootFields, wordFields), false);
+    
+    // Indexation n-gram
+    const keyWords = extractKeywords(key);
+    const valueWords = extractKeywords(value);
+    for (let kw of [...keyWords, ...valueWords]) {
+        if (kw.length >= 2) {
+            if (!searchIndex.ngrams[kw]) searchIndex.ngrams[kw] = new Set();
+            searchIndex.ngrams[kw].add(key);
+        }
+    }
+}
+
+// Ajoute une phrase
+// Ajoute une phrase (extra.root = racine latine, transcrite en tifinagh)
+function addPhraseToIndex(phrase, translation, sourceName, extra) {
+    if (!phrase || !translation) return;
+    // 🌿 Racine apparente : même estimation pour les locutions (1er mot amazigh).
+    if (extra && !extra.root && extra.wordLat) {
+        const app = deriveApparentRoot(String(extra.wordLat));
+        if (app) extra = Object.assign({}, extra, { root: app.latin, rootTif: app.tif, rootEst: true });
+    }
+    const rootLatin = extra && extra.root ? String(extra.root).trim() : '';
+    const rootTif = rootLatin ? (extra && extra.rootTif ? String(extra.rootTif) : latinToTifinagh(rootLatin)) : '';
+    const rootFields = rootLatin ? { root: rootLatin, rootTif: rootTif, rootEst: !!(extra && extra.rootEst) } : {};
+    // ⵜⵉⴼⵉⵏⴰⵖ puis latin : transcription du mot amazigh (source ou auto)
+    const wordTif = extra && extra.wordTif ? String(extra.wordTif).trim() : '';
+    const wordLat = extra && extra.wordLat != null ? String(extra.wordLat).trim() : '';
+    const wordFields = wordTif ? { wordTif: wordTif, wordLat: wordLat } : {};
+    const normalized = normalizeText(phrase);
+    searchIndex.phrases[normalized] = Object.assign({
+        original: phrase,
+        translation: translation,
+        source: sourceName,
+        keywords: extractKeywords(phrase)
+    }, rootFields, wordFields);
+    
+    const words = extractKeywords(phrase);
+    for (let word of words) {
+        if (word.length >= 2) {
+            if (!searchIndex.words[word]) searchIndex.words[word] = [];
+            searchIndex.words[word].push(Object.assign({
+                original: phrase,
+                translation: translation,
+                source: sourceName,
+                isPhrase: true,
+                rowSide: 'mirror'
+            }, rootFields, wordFields));
+        }
+    }
+    if (rootLatin) registerRoot(rootLatin, phrase, translation, sourceName, !!(extra && extra.rootEst), extra ? extra.rootTif : null, wordFields);
+    if (wordTif) indexTifinaghForm(wordTif, wordLat, phrase, translation, sourceName, Object.assign({}, rootFields, wordFields), true);
+}
+
+// Indexation de toutes les sources
+function indexAllSources() {
+    console.log("🔄 Indexation intelligente des dictionnaires...");
+    let totalEntries = 0;
+    
+    searchIndex = { words: {}, phrases: {}, ngrams: {}, roots: {}, rootEstKeys: new Set() };
+    variantCounts = {};
+    
+    // Sources avec sécurité - AJOUT de dicoTraductions
+    // (les 3 sources historiques portent désormais aussi leur ruban 🎀)
+    const safeSources = [
+        { name: '📗 Rif (Serhoual)', data: window.dico1, rootCol: 0, tzCol: 1 }, // 🌱 2099 racines rifaines documentées (e[0], « 3 » = ʿayn)
+        { name: '📘 Rif (vocabulaire)', data: window.dico2, tzSide: 'key', tifFromValue: true },   // valeur « français,tifinagh »
+        { name: '⬛ Dico ancien', data: window.dicoOldData, tzSide: 'value', tifFromValue: true }, // valeur « latin,tifinagh »
+        { name: '📜 Proverbes', data: window.dictProverbes },
+        { name: '📚 Traductions', data: window.dictTraductions },
+        { name: '📕 Dictionnaire Principal', data: window.dictionary },
+        { name: '📖 Traductions Spécifiques', data: window.dicoTraductions } // NOUVEAU DICTIONNAIRE AJOUTÉ
+    ];
+    
+    for (let src of safeSources) {
+        if (src.data) {
+            if (Array.isArray(src.data)) {
+                // Traitement tableau
+                for (let entry of src.data) {
+                    if (Array.isArray(entry) && entry.length >= 4) {
+                        const word = entry[1];
+                        const translation = entry[3];
+                        if (word && translation) {
+                            let srcExtra = (src.rootCol != null && entry[src.rootCol] != null && String(entry[src.rootCol]).trim() !== '') ? { root: entry[src.rootCol] } : undefined;
+                            if (src.tzCol != null && entry[src.tzCol] != null) {
+                                const tzf = tzWordFields(String(entry[src.tzCol]).trim(), null);
+                                if (tzf) srcExtra = Object.assign({}, srcExtra || {}, tzf);
+                            }
+                            addToIndex(word, translation, src.name, srcExtra);
+                            variantCounts[src.name] = (variantCounts[src.name] || 0) + 1;
+                            totalEntries++;
+                        }
+                        // Ajout des exemples
+                        if (entry[4] && Array.isArray(entry[4]) && entry[4][0]) {
+                            addPhraseToIndex(entry[4][0], `${word}: ${translation}`, src.name);
+                        }
+                    } else if (typeof entry === 'object' && entry !== null) {
+                        for (let [k, v] of Object.entries(entry)) {
+                            if (k && v && typeof v === 'string') {
+                                addToIndex(k, v, src.name);
+                                variantCounts[src.name] = (variantCounts[src.name] || 0) + 1;
+                                totalEntries++;
+                            }
+                        }
+                    }
+                }
+            } else if (typeof src.data === 'object') {
+                for (let [key, value] of Object.entries(src.data)) {
+                    if (key && value && typeof value === 'string') {
+                        // ⵜⵉⴼⵉⵏⴰⵖ : côté amazigh + tifinagh éventuel de la source
+                        let tzf = null;
+                        if (src.tzSide) {
+                            const vs = String(value);
+                            let tzWord = src.tzSide === 'key' ? String(key) : vs.split(',')[0].trim();
+                            let srcTif = '';
+                            if (src.tifFromValue) {
+                                srcTif = vs.split(',').map(s => s.trim()).filter(s => s && /^[\u2D30-\u2D7F\s]+$/.test(s)).join(' ');
+                            }
+                            if (src.tzSide === 'value' && vs.trim() && /^[\u2D30-\u2D7F\s]+$/.test(vs.trim())) tzWord = vs.trim();
+                            tzf = tzWordFields(tzWord, srcTif);
+                        }
+                        if ((key.includes(' ') && key.length > 15) || (value.includes(' ') && value.length > 15)) {
+                            addPhraseToIndex(key, value, src.name, tzf || undefined);
+                        } else {
+                            addToIndex(key, value, src.name, tzf || undefined);
+                        }
+                        variantCounts[src.name] = (variantCounts[src.name] || 0) + 1;
+                        totalEntries++;
+                    }
+                }
+            }
+            console.log(`   ✅ ${src.name} chargé`);
+        }
+    }
+    
+    // 🎀 Ingestion des dictionnaires de variantes — un ruban par variété
+    totalEntries += ingestVariantDictionaries();
+
+    // 📖 Recherche par lexique : un index par variante (bâti après ingestion)
+    const nLexiques = buildLexiconIndex();
+    
+    isIndexReady = true;
+    renderVariantsLegend();
+    const loader = document.getElementById('loadingIndicator');
+    if (loader) loader.innerHTML = `✅ Indexation terminée ! ${totalEntries} entrées · ${Object.keys(variantCounts).length} rubans de variantes · ${nLexiques} lexiques.`;
+    console.log(`✅ Indexation terminée : ${totalEntries} entrées, ${Object.keys(searchIndex.words).length} mots-clés`);
+    return totalEntries;
+}
+
+// ==================== 🎀 INGESTION DES DICTIONNAIRES PAR VARIANTE ====================
+// Chaque variante tamazight porte son ruban de couleur (voir VARIANT_RIBBONS).
+// Chaque fichier dico a son propre format — un adaptateur par dictionnaire.
+function ingestVariantDictionaries() {
+    let total = 0;
+
+    // Ajout générique : route les longues phrases vers l'index des phrases
+    const add = (k, v, label, extra) => {
+        k = String(k == null ? '' : k).trim();
+        v = String(v == null ? '' : v).trim();
+        if (!k || !v) return;
+        if (k.includes(' ') && k.length > 15) {
+            addPhraseToIndex(k, v, label, extra);
+        } else {
+            addToIndex(k, v, label, extra);
+        }
+        variantCounts[label] = (variantCounts[label] || 0) + 1;
+        total++;
+    };
+
+    // 🍓 Atlas (ACF) — Zaouiat Ahansal (Haut Atlas) — dico-atlas.js :
+    // DICO_ATLAS_ACF.fr2tz = [[français, tamazight], …] — ruban framboise
+    try {
+        if (typeof DICO_ATLAS_ACF !== 'undefined' && DICO_ATLAS_ACF && Array.isArray(DICO_ATLAS_ACF.fr2tz)) {
+            DICO_ATLAS_ACF.fr2tz.forEach(e => { if (e && e.length > 1) add(e[0], e[1], '🍓 Atlas (ACF)', tzWordFields(e[1])); });
+            console.log('   ✅ 🍓 Atlas (ACF) chargé — ruban framboise');
+        }
+    } catch (err) { console.warn('⚠️ dico-atlas.js :', err); }
+
+    // 🩶 Atlas central — TAÏFI 1991 — dico-atlas-central.js :
+    // [{racine, mot, formes, sens, exemple, origine, page}] — ruban gris métallique
+    try {
+        if (typeof DICO_ATLAS_CENTRAL !== 'undefined' && Array.isArray(DICO_ATLAS_CENTRAL)) {
+            DICO_ATLAS_CENTRAL.forEach(e => {
+                if (!e) return;
+                const mot = String(e.mot || '').trim();
+                const sens = String(e.sens || '').trim();
+                if (mot && sens) add(mot, sens, '🩶 Atlas central', Object.assign({ root: e.racine }, tzWordFields(mot) || {}));
+            });
+            console.log('   ✅ 🩶 Atlas central chargé — ruban gris métallique');
+        }
+    } catch (err) { console.warn('⚠️ dico-atlas-central.js :', err); }
+
+    // 🔴 Blida — tachelhit de l'Atlas blidéen — dico-blida.js :
+    // {français : "latin | tifinagh | …"} — ruban rouge
+    try {
+        if (window.dicoBlida && typeof window.dicoBlida === 'object') {
+            for (const [k, v] of Object.entries(window.dicoBlida)) {
+                // « latin (gram) | ⵉⴼⵉⵏⴰⵖ | … » : mot latin + tifinagh source
+                const segs = String(v).split('|').map(s => s.trim());
+                const lat = (segs[0] || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/[?!.]+\s*$/, '').trim();
+                const tif = segs.find((s, i) => i > 0 && s && /^[\u2D30-\u2D7F\s]+$/.test(s)) || '';
+                add(k, v, '🔴 Blida', tzWordFields(lat, tif));
+            }
+            console.log('   ✅ 🔴 Blida chargé — ruban rouge');
+        }
+    } catch (err) { console.warn('⚠️ dico-blida.js :', err); }
+
+    // 🟦 Canaries — parler lanzaroteño (îles Canaries) — dico-canaries.js :
+    // [{terme, definition}] — ruban bleu ciel
+    try {
+        if (typeof DICO_CANARIES !== 'undefined' && Array.isArray(DICO_CANARIES)) {
+            DICO_CANARIES.forEach(e => { if (e && e.terme) add(e.terme, e.definition, '🟦 Canaries', tzWordFields(e.terme)); });
+            console.log('   ✅ 🟦 Canaries chargé — ruban bleu ciel');
+        }
+    } catch (err) { console.warn('⚠️ dico-canaries.js :', err); }
+
+    // 🟠 Chaoui — Aurès — dico-chawi1.js + dico-chawi2.js :
+    // {français : chaoui (latin)} — ruban orange
+    try {
+        for (const d of [window.dicoChawi1, window.dicoChawi2]) {
+            if (d && typeof d === 'object') {
+                for (const [k, v] of Object.entries(d)) add(k, v, '🟠 Chaoui', tzWordFields(v));
+            }
+        }
+        console.log('   ✅ 🟠 Chaoui chargé — ruban orange');
+    } catch (err) { console.warn('⚠️ dico-chawi1/2.js :', err); }
+
+    // 🟣 Mozabite — tumzabt du M'zab — dico-moz1.js / dico-moz2.js / dico-moz3.js :
+    // {tumzabt : définition française} — ruban violet
+    try {
+        for (const d of [window.dicoMoz1, window.dicoMoz2, window.dicoMoz3]) {
+            if (d && typeof d === 'object') {
+                for (const [k, v] of Object.entries(d)) add(k, v, '🟣 Mozabite', tzWordFields(k));
+            }
+        }
+        console.log('   ✅ 🟣 Mozabite chargé — ruban violet');
+    } catch (err) { console.warn('⚠️ dico-moz1/2/3.js :', err); }
+
+    // 🟤 Nafusi — Djebel Nafusa (Libye) — dico-nafusa1.js :
+    // {français : nafusi} — ruban brun
+    try {
+        if (window.dicoNafusa1 && typeof window.dicoNafusa1 === 'object') {
+            for (const [k, v] of Object.entries(window.dicoNafusa1)) {
+                const tz = String(v).split('|')[0].trim();  // « nafusi | glose arabe »
+                add(k, v, '🟤 Nafusi', tzWordFields(tz));
+            }
+            console.log('   ✅ 🟤 Nafusi chargé — ruban brun');
+        }
+    } catch (err) { console.warn('⚠️ dico-nafusa1.js :', err); }
+
+    // 🤍 Siwi — oasis de Siwa (Égypte) — dico-siwi.js :
+    // [[siwi, français], …] — ruban blanc
+    try {
+        if (window.dicoSiwi && Array.isArray(window.dicoSiwi)) {
+            window.dicoSiwi.forEach(e => { if (e && e.length > 1) add(e[0], e[1], '🤍 Siwi', tzWordFields(e[0])); });
+            console.log('   ✅ 🤍 Siwi chargé — ruban blanc');
+        }
+    } catch (err) { console.warn('⚠️ dico-siwi.js :', err); }
+
+    // ⚪ Tachelhit — Souss (Maroc) — dico-tachelhit.js :
+    // DICO_TACHELHIT.paires = [{tch:[…], tif:[…], fr, cat:[…]}] — anneau argenté
+    try {
+        if (window.DICO_TACHELHIT && Array.isArray(window.DICO_TACHELHIT.paires)) {
+            window.DICO_TACHELHIT.paires.forEach(p => {
+                if (!p || !Array.isArray(p.tch)) return;
+                const fr = String(p.fr || '').trim();
+                p.tch.forEach((mot, i) => {
+                    const tif = (Array.isArray(p.tif) && p.tif[i]) ? String(p.tif[i]).trim() : '';
+                    const trans = tif ? (fr ? fr + ' | ' + tif : tif) : fr;
+                    if (trans) add(mot, trans, '⚪ Tachelhit', tzWordFields(mot, tif));
+                });
+            });
+            console.log('   ✅ ⚪ Tachelhit chargé — ruban argenté');
+        }
+    } catch (err) { console.warn('⚠️ dico-tachelhit.js :', err); }
+
+    // 🌸 Tamazir't — Zenatia de Qalaat Es-Sened (Tunisie) — dico-tamazirt.js :
+    // [français, sened, gram, pluriel, racine, notes, page] — ruban rose
+    try {
+        if (window.dicoTamazirt && Array.isArray(window.dicoTamazirt)) {
+            window.dicoTamazirt.forEach(e => {
+                if (!Array.isArray(e) || e.length < 2) return;
+                const fr = String(e[0] || '').trim();
+                const sened = String(e[1] || '').trim();
+                const gram = String(e[2] || '').trim();
+                if (fr && sened) add(fr, gram ? sened + ' (' + gram + ')' : sened, "🌸 Tamazir't", Object.assign({ root: e[4] }, tzWordFields(sened) || {}));
+            });
+            console.log("   ✅ 🌸 Tamazir't chargé — ruban rose");
+        }
+    } catch (err) { console.warn('⚠️ dico-tamazirt.js :', err); }
+
+    // 🔵 Touareg — MASQUERAY 1893 — dico-touareg1.js + dico-touareg2.js :
+    // [français, touareg, exemples, notes, page] — ruban bleu indigo
+    try {
+        for (const d of [window.dicoTouareg1, window.dicoTouareg2]) {
+            if (!Array.isArray(d)) continue;
+            d.forEach(e => {
+                if (!Array.isArray(e) || e.length < 2) return;
+                const fr = String(e[0] || '').trim();
+                const tg = String(e[1] || '').trim();
+                // 🌿 Racine apparente : squelette consonantique du 1er mot
+                // touareg « propre » (Masqueray 1893 ne documente pas les racines).
+                const appRoot = deriveApparentRoot(tg);
+                const tzf = tzWordFields(tg) || {};
+                if (fr && tg) add(fr, tg, '🔵 Touareg', Object.assign(appRoot ? { root: appRoot.latin, rootTif: appRoot.tif, rootEst: true } : {}, tzf));
+                const ex = String(e[2] || '').trim();
+                if (ex && fr && tg) addPhraseToIndex(ex, fr + ' : ' + tg, '🔵 Touareg');
+            });
+        }
+        console.log('   ✅ 🔵 Touareg chargé — ruban bleu indigo');
+    } catch (err) { console.warn('⚠️ dico-touareg1/2.js :', err); }
+
+    // 🩵 Tunisie — mots tunisiens d'origine amazighe — dico-tunisie.js :
+    // DICO_TUNISIE {mot tunisien : traduction française} — ruban turquoise
+    // + DICO_TUNISIE_CONFONDUS (10 mots souvent pris pour amazighes → « Tunisie* »)
+    try {
+        if (typeof DICO_TUNISIE !== 'undefined' && DICO_TUNISIE) {
+            for (const [k, v] of Object.entries(DICO_TUNISIE)) add(k, v, '🩵 Tunisie', tzWordFields(k));
+            console.log('   ✅ 🩵 Tunisie chargé — ruban turquoise');
+        }
+        if (typeof DICO_TUNISIE_CONFONDUS !== 'undefined' && DICO_TUNISIE_CONFONDUS) {
+            for (const [k, v] of Object.entries(DICO_TUNISIE_CONFONDUS)) add(k, v, '🩵 Tunisie*', tzWordFields(k));
+            console.log('   ✅ 🩵 Tunisie* (mots souvent pris pour amazighes) chargé');
+        }
+    } catch (err) { console.warn('⚠️ dico-tunisie.js :', err); }
+
+    // 🟨 Zenaga — Trarza (Sénégal/Mauritanie) — dico-zenaga.js :
+    // {"français 🟨ZNG" : zenaga} — ruban jaune (suffixe 🟨ZNG retiré des clés)
+    try {
+        if (window.dicoZenaga1 && typeof window.dicoZenaga1 === 'object') {
+            for (const [k, v] of Object.entries(window.dicoZenaga1)) {
+                add(String(k).replace(/\s*🟨ZNG\s*$/, ''), v, '🟨 Zenaga', tzWordFields(v));
+            }
+            console.log('   ✅ 🟨 Zenaga chargé — ruban jaune');
+        }
+    } catch (err) { console.warn('⚠️ dico-zenaga.js :', err); }
+
+    return total;
+}
+
+// ==================== 📖 RECHERCHE PAR LEXIQUE (TOUTES LES VARIANTES) ====================
+// Chaque dictionnaire constitue un lexique consultable isolément. L'index est
+// bâti juste après l'ingestion : on ne garde que les entrées « primaires »
+// (une seule par ligne de dictionnaire — les alias inverses et tifinagh sont
+// exclus via rowSide), rangées sous le ruban de leur variante.
+let lexiconIndex = {};   // libellé du lexique → entrées
+let lexiconStats = {};   // libellé → { entries, roots, rootsEst, tif }
+let dictLexSel = null;   // lexique sélectionné dans le panneau
+
+function buildLexiconIndex() {
+    lexiconIndex = {};
+    lexiconStats = {};
+    const tally = (label, entry) => {
+        if (!lexiconIndex[label]) { lexiconIndex[label] = []; lexiconStats[label] = { entries: 0, roots: 0, rootsEst: 0, tif: 0 }; }
+        lexiconIndex[label].push(entry);
+        const st = lexiconStats[label];
+        st.entries++;
+        if (entry.root) { if (entry.rootEst) st.rootsEst++; else st.roots++; }
+        if (entry.wordTif) st.tif++;
+    };
+    for (const entries of Object.values(searchIndex.words)) {
+        if (!Array.isArray(entries)) continue;
+        for (const it of entries) {
+            if (it && it.rowSide === 'primary' && it.source) tally(it.source, it);
+        }
+    }
+    for (const p of Object.values(searchIndex.phrases)) {
+        if (p && p.source) tally(p.source, p);
+    }
+    console.log(`📖 Recherche par lexique prête : ${Object.keys(lexiconIndex).length} lexiques indexés`);
+    return Object.keys(lexiconIndex).length;
+}
+
+// Liste des lexiques, les mieux fournis d'abord
+function lexiconLabels() {
+    return Object.keys(lexiconIndex).sort((a, b) =>
+        ((lexiconStats[b] ? lexiconStats[b].entries : 0) - (lexiconStats[a] ? lexiconStats[a].entries : 0)) ||
+        a.localeCompare(b));
+}
+
+// Carte d'un lexique : ruban 🎀 + description + statistiques 📊
+function lexCardHtml(label) {
+    const r = VARIANT_RIBBONS[label];
+    const st = lexiconStats[label] || { entries: 0, roots: 0, rootsEst: 0, tif: 0 };
+    const border = r ? r.color : 'var(--accent-color)';
+    const desc = r ? r.title : 'Source générale du dictionnaire';
+    const stats = `📊 ${st.entries} entrée(s)` +
+        (st.roots ? ` · 🌱 ${st.roots} racines` : '') +
+        (st.rootsEst ? ` · 🌿 ${st.rootsEst} apparentes` : '') +
+        (st.tif ? ` · ⵜ ${st.tif} transcriptions` : '');
+    return `<button class="lex-card" style="border-left-color:${border};" onclick="window.selectLexicon('${escapeHtml(label).replace(/'/g, "\\'")}')" title="Ouvrir le lexique ${escapeHtml(label)}">
+        <div class="lex-name">${badgeHtml(label)}</div>
+        <div class="lex-desc">${escapeHtml(desc)}</div>
+        <div class="lex-stats">${stats}</div>
+    </button>`;
+}
+
+// Vue « par lexique » du panneau : sans sélection, la liste des lexiques
+// (filtrable par le champ) ; avec sélection, le contenu du lexique — le champ
+// cherche alors DANS ce lexique (latin, tifinagh, racine, traduction).
+function renderLexiconBrowser() {
+    const resultsDiv = document.getElementById('dictResults');
+    if (!resultsDiv) return;
+    if (!isIndexReady) {
+        resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">⏳ Indexation en cours...</div>';
+        return;
+    }
+    const q = normalizeText((document.getElementById('dictSearch') || {}).value || '').trim();
+    if (dictLexSel) { renderLexiconEntries(dictLexSel, q); return; }
+    let labels = lexiconLabels();
+    if (q) {
+        // Libellé : sous-chaîne ; description : préfixe de mot (« rif » trouve
+        // « Rif » et « rifain », mais pas « origine »).
+        labels = labels.filter(l => {
+            if (normalizeText(l).indexOf(q) >= 0) return true;
+            const r = VARIANT_RIBBONS[l];
+            if (!r || !r.title) return false;
+            return normalizeText(r.title).split(/\s+/).some(w => w.indexOf(q) === 0);
+        });
+    }
+    resultsDiv.innerHTML = `<div class="root-browser-info">📖 ${Object.keys(lexiconIndex).length} lexiques — cliquez sur une variante pour la parcourir, puis cherchez DANS son lexique</div>
+        <div class="lex-grid">${labels.map(lexCardHtml).join('')}</div>
+        ${labels.length ? '' : '<div style="padding:20px; text-align:center;">❌ Aucun lexique ne correspond à ce filtre</div>'}`;
+}
+
+// Contenu d'un lexique : mot, transcription ⵜⵉⴼⵉⵏⴰⵖ + latine, racine, ruban —
+// avec affichage progressif « Voir plus » (10 puis +15, comme le panneau).
+function renderLexiconEntries(label, q) {
+    const resultsDiv = document.getElementById('dictResults');
+    if (!resultsDiv || !lexiconIndex[label]) return;
+    let entries = lexiconIndex[label];
+    if (q) {
+        entries = entries.filter(r =>
+            normalizeText(r.original).indexOf(q) >= 0 ||
+            normalizeText(r.translation).indexOf(q) >= 0 ||
+            (r.wordTif && normalizeText(r.wordTif).indexOf(q) >= 0) ||
+            (r.wordLat && normalizeText(r.wordLat).indexOf(q) >= 0) ||
+            (r.root && normalizeText(r.root).indexOf(q) >= 0) ||
+            (r.rootTif && normalizeText(r.rootTif).indexOf(q) >= 0));
+    }
+    const r = VARIANT_RIBBONS[label];
+    const head = `<button class="root-back" onclick="window.clearLexSel()">⬅ Tous les lexiques</button>
+        <div class="lex-head">${badgeHtml(label)} <span style="opacity:0.8; font-size:0.85rem;">— ${entries.length} entrée(s)${q ? ' filtrée(s)' : ''}</span>
+        ${r ? `<div class="lex-desc">${escapeHtml(r.title)}</div>` : ''}</div>`;
+    if (!entries.length) {
+        resultsDiv.innerHTML = head + '<div style="padding:20px; text-align:center;">❌ Aucune entrée ne correspond dans ce lexique</div>';
+        dictState = { results: [], shown: 0, query: q };
+        return;
+    }
+    const first = Math.min(DICT_FIRST_RESULTS, entries.length);
+    resultsDiv.innerHTML = head +
+        `<div id="dictCount" style="margin-bottom:12px; font-size:0.85rem;">📊 Affichés : ${first} / ${entries.length} résultat(s)</div>` +
+        renderDictEntries(entries, 0, first);
+    dictState = { results: entries, shown: first, query: q };
+    updateDictVoirPlusBtn(resultsDiv);
+}
+
+function selectLexicon(label) { dictLexSel = label; renderLexiconBrowser(); }
+window.selectLexicon = selectLexicon;
+function clearLexSel() { dictLexSel = null; renderLexiconBrowser(); }
+window.clearLexSel = clearLexSel;
+
+// Ouvre le lexique d'une variante depuis un ruban 🎀 (légende du panneau)
+function openLexicon(label) {
+    const p = document.getElementById('dictionaryPanel');
+    if (p && !p.classList.contains('active')) toggleDictionary();
+    dictMode = 'lex';
+    dictRootSel = null;
+    dictLexSel = label || null;
+    const bw = document.getElementById('dictModeWords');
+    const br = document.getElementById('dictModeRoots');
+    const bl = document.getElementById('dictModeLex');
+    if (bw) bw.classList.toggle('active', false);
+    if (br) br.classList.toggle('active', false);
+    if (bl) bl.classList.toggle('active', true);
+    const inp = document.getElementById('dictSearch');
+    if (inp) inp.placeholder = '📖 Filtrer les lexiques, puis chercher dans le lexique choisi…';
+    renderLexiconBrowser();
+}
+window.openLexicon = openLexicon;
+
+// Ouvre le panneau dictionnaire directement en mode lexiques (sidebar 📖)
+function openLexiconBrowser() { openLexicon(null); }
+window.openLexiconBrowser = openLexiconBrowser;
+
+// Recherche intelligente
+function intelligentSearch(query) {
+    if (!query || !isIndexReady) return [];
+    const normalized = normalizeText(query);
+    const results = new Map();
+    
+    // Recherche exacte
+    if (searchIndex.phrases[normalized]) {
+        const p = searchIndex.phrases[normalized];
+        results.set(p.original, { score: 100, result: p });
+    }
+    
+    if (searchIndex.words[normalized]) {
+        for (let item of searchIndex.words[normalized]) {
+            if (!results.has(item.original) || results.get(item.original).score < 90) {
+                results.set(item.original, { score: 90, result: item });
+            }
+        }
+    }
+    
+    // 🌱 Recherche par racine latine (« BD », « GMS ») ou tifinagh (« ⴱⴷ », « ⵕⵍⵛ »)
+    if (normalized.length >= 2 && searchIndex.roots && searchIndex.roots[normalized]) {
+        for (let item of searchIndex.roots[normalized]) {
+            if (!results.has(item.original)) {
+                results.set(item.original, { score: 95, result: item });
+            }
+        }
+    }
+    
+    // 🌿 Recherche approximative dans les racines apparentes (toutes variantes) :
+    // si la requête n'est pas une racine indexée, on propose les squelettes
+    // consonantiques qui la CONTIENNENT (« DR » → ⴷⵔⵔⵏ « Idraren »…).
+    if (normalized.length >= 2 && searchIndex.rootEstKeys && !searchIndex.roots[normalized]) {
+        for (const rk of searchIndex.rootEstKeys) {
+            if (results.size >= 120) break;   // plafond commun des résultats
+            if (rk.indexOf(normalized) < 0) continue;
+            for (const item of (searchIndex.roots[rk] || [])) {
+                if (!results.has(item.original)) {
+                    results.set(item.original, { score: 80, result: item });
+                }
+            }
+        }
+    }
+
+    // Recherche par mots-clés
+    const keywords = extractKeywords(query);
+    for (let kw of keywords) {
+        if (kw.length >= 2 && searchIndex.ngrams[kw]) {
+            for (let phrase of searchIndex.ngrams[kw]) {
+                const normalizedPhrase = normalizeText(phrase);
+                if (searchIndex.words[normalizedPhrase]) {
+                    for (let item of searchIndex.words[normalizedPhrase]) {
+                        if (!results.has(item.original)) {
+                            results.set(item.original, { score: 70, result: item });
+                        }
+                    }
+                }
+                if (searchIndex.phrases[normalizedPhrase]) {
+                    const p = searchIndex.phrases[normalizedPhrase];
+                    if (!results.has(p.original)) {
+                        results.set(p.original, { score: 75, result: p });
+                    }
+                }
+            }
+        }
+    }
+    
+    // Recherche approximative (à partir de 3 caractères et avec sortie anticipée :
+    // Plafond relevé à 120 résultats pour alimenter le bouton « Voir plus ».
+    if (normalized.length >= 3) {
+        for (let [key, entries] of Object.entries(searchIndex.words)) {
+            if (results.size >= 120) break;
+            if (key.includes(normalized) || normalized.includes(key)) {
+                for (let item of entries) {
+                    if (!results.has(item.original)) {
+                        results.set(item.original, { score: 50, result: item });
+                    }
+                }
+            }
+        }
+        
+        for (let [key, phrase] of Object.entries(searchIndex.phrases)) {
+            if (results.size >= 120) break;
+            if (key.includes(normalized) || normalized.includes(key)) {
+                if (!results.has(phrase.original)) {
+                    results.set(phrase.original, { score: 60, result: phrase });
+                }
+            }
+        }
+    }
+    
+    return Array.from(results.values())
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 120)
+        .map(r => r.result);
+}
+
+// ==================== AFFICHAGE PROGRESSIF « VOIR PLUS » ====================
+const CHAT_FIRST_RESULTS = 6;   // résultats visibles d'emblée dans le chat
+const CHAT_BATCH_RESULTS = 6;   // résultats révélés par clic dans le chat
+const DICT_FIRST_RESULTS = 10;  // résultats visibles d'emblée dans le panneau dico
+const DICT_BATCH_RESULTS = 15;  // résultats révélés par clic dans le panneau dico
+let dictState = { results: [], shown: 0, query: '' };
+
+// Chat : « Voir plus » révèle le lot suivant ; « Réduire » replie la liste
+window.showMoreResults = function(btn) {
+    const container = btn.closest('.results-expandable');
+    if (!container) return;
+    const extras = container.querySelectorAll('.more-result');
+
+    if (btn.dataset.mode === 'collapse') {
+        extras.forEach(el => el.classList.add('hidden'));
+        btn.dataset.mode = 'expand';
+        btn.textContent = '👁️ Voir plus (' + extras.length + ' restant' + (extras.length > 1 ? 's' : '') + ')';
+        return;
+    }
+
+    const hidden = container.querySelectorAll('.more-result.hidden');
+    for (let i = 0; i < CHAT_BATCH_RESULTS && i < hidden.length; i++) {
+        hidden[i].classList.remove('hidden');
+    }
+    const rest = container.querySelectorAll('.more-result.hidden').length;
+    if (rest === 0) {
+        btn.dataset.mode = 'collapse';
+        btn.textContent = '▲ Réduire';
+    } else {
+        btn.textContent = '👁️ Voir plus (' + rest + ' restant' + (rest > 1 ? 's' : '') + ')';
+    }
+};
+
+// Ligne « transcription tifinagh puis latine » : chaque variante affiche son
+// mot amazigh en ⵜⵉⴼⵉⵏⴰⵖ suivi de la forme latine entre parenthèses
+// (ex. ⴰⵏⴰⴱⴷⵓ (anabdou)). Absente si l'entrée n'a pas de transcription.
+function wordLineHtml(r) {
+    if (!r || !r.wordTif) return '';
+    const tif = String(r.wordTif).trim();
+    if (!tif || normalizeText(tif) === normalizeText(r.original)) return '';
+    const lat = String(r.wordLat || '').trim();
+    const latSpan = (lat && normalizeText(lat) !== normalizeText(tif)) ? ` <span class="word-lat">(${escapeHtml(lat)})</span>` : '';
+    return `<div class="word-line"><span class="word-tif">${escapeHtml(tif)}</span>${latSpan}</div>`;
+}
+
+// Panneau dictionnaire : HTML d'une tranche de résultats
+function renderDictEntries(results, from, to) {
+    return results.slice(from, to).map(r => {
+        const rbn = ribbonFor(r.source);
+        return `
+        <div class="dict-entry"${rbn ? ` style="border-left-color:${rbn.color};"` : ''} onclick="window.insertAndSearch('${escapeHtml(r.original).replace(/'/g, "\\'")}')">
+            <div class="dict-word">📖 ${escapeHtml(r.original)}</div>
+            ${wordLineHtml(r)}
+            <div style="margin-top:4px;">→ ${escapeHtml(r.translation)}</div>
+            <div class="dict-source">📚 ${badgeHtml(r.source)}</div>
+            ${r.root ? `<div class="root-line${r.rootEst ? ' root-est' : ''}">${r.rootEst ? '🌿 Racine apparente :' : '🌱 Racine :'} <span class="root-tif">${escapeHtml(r.rootTif || latinToTifinagh(r.root))}</span> <span class="root-lat">(${escapeHtml(r.root)})</span></div>` : ''}
+        </div>
+        `;
+    }).join('');
+}
+
+// Panneau dictionnaire : crée / met à jour / retire le bouton « Voir plus »
+function updateDictVoirPlusBtn(resultsDiv) {
+    const rest = dictState.results.length - dictState.shown;
+    let btn = document.getElementById('voirPlusDictBtn');
+    if (rest <= 0) { if (btn) btn.remove(); return; }
+    if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'voirPlusDictBtn';
+        btn.className = 'voir-plus-btn';
+        btn.onclick = showMoreDictResults;
+        resultsDiv.appendChild(btn);
+    }
+    btn.textContent = '👁️ Voir plus (' + rest + ' restant' + (rest > 1 ? 's' : '') + ')';
+}
+
+// Panneau dictionnaire : révèle la tranche suivante de résultats
+function showMoreDictResults() {
+    const resultsDiv = document.getElementById('dictResults');
+    if (!resultsDiv || !dictState.results.length) return;
+    const next = Math.min(dictState.shown + DICT_BATCH_RESULTS, dictState.results.length);
+    const html = renderDictEntries(dictState.results, dictState.shown, next);
+    const btn = document.getElementById('voirPlusDictBtn');
+    if (btn) btn.insertAdjacentHTML('beforebegin', html);
+    else resultsDiv.insertAdjacentHTML('beforeend', html);
+    dictState.shown = next;
+    updateDictVoirPlusBtn(resultsDiv);
+    const counter = document.getElementById('dictCount');
+    if (counter) counter.textContent = '📊 Affichés : ' + dictState.shown + ' / ' + dictState.results.length + ' résultat(s)';
+}
+window.showMoreDictResults = showMoreDictResults;
+
+// ==================== 🌱 FILTRE « PAR RACINE » ====================
+// Mode dédié du panneau dictionnaire : exploration des racines indexées —
+// 🌱 documentées (Serhoual, Taïfi, Provotelle…) et 🌿 apparentes (toutes variantes).
+let dictMode = 'words';            // 'words' | 'roots'
+let dictRootSel = null;            // racine sélectionnée (clé d'index)
+let rootState = { chips: [], shown: 0 };
+const ROOT_FIRST_CHIPS = 120;      // puces visibles d'emblée
+const ROOT_BATCH_CHIPS = 120;      // puces révélées par « Voir plus »
+
+function setDictMode(mode) {
+    dictMode = (mode === 'roots' || mode === 'lex') ? mode : 'words';
+    dictRootSel = null;
+    dictLexSel = null;
+    const inp = document.getElementById('dictSearch');
+    const bw = document.getElementById('dictModeWords');
+    const br = document.getElementById('dictModeRoots');
+    const bl = document.getElementById('dictModeLex');
+    if (bw) bw.classList.toggle('active', dictMode === 'words');
+    if (br) br.classList.toggle('active', dictMode === 'roots');
+    if (bl) bl.classList.toggle('active', dictMode === 'lex');
+    if (inp) inp.placeholder = (dictMode === 'roots')
+        ? '🌱 Filtrer les racines (latines ou tifinagh)…'
+        : (dictMode === 'lex')
+            ? '📖 Filtrer les lexiques, puis chercher dans le lexique choisi…'
+            : 'Rechercher un mot ou une expression...';
+    if (dictMode === 'words') searchDictionaryPanel();
+    else if (dictMode === 'roots') renderRootBrowser();
+    else renderLexiconBrowser();
+}
+window.setDictMode = setDictMode;
+
+// Ouvre le panneau dictionnaire directement en mode racines (sidebar 🌱)
+function openRootBrowser() {
+    const p = document.getElementById('dictionaryPanel');
+    if (p && !p.classList.contains('active')) toggleDictionary();
+    setDictMode('roots');
+}
+window.openRootBrowser = openRootBrowser;
+
+// Catalogue dédupliqué des racines (clés latine + tifinagh → 1 seule puce).
+// Racines documentées 🌱 d'abord, puis racines apparentes 🌿, chaque groupe
+// par ordre alphabétique.
+function rootCatalog() {
+    const seen = new Map();
+    for (const rk of Object.keys(searchIndex.roots)) {
+        const arr = searchIndex.roots[rk];
+        if (!arr || !arr.length) continue;
+        const it = arr[0];
+        const latin = String(it.root || rk).trim();
+        const tif = String(it.rootTif || latinToTifinagh(latin));
+        const id = latin.toLowerCase() + '|' + tif;
+        if (seen.has(id)) continue;
+        seen.set(id, { key: rk, latin: latin, tif: tif, count: arr.length,
+                       est: arr.some(x => x.rootEst) && !arr.some(x => !x.rootEst) });
+    }
+    return Array.from(seen.values()).sort((a, b) =>
+        ((a.est ? 1 : 0) - (b.est ? 1 : 0)) ||
+        a.latin.toLowerCase().localeCompare(b.latin.toLowerCase()));
+}
+
+function rootChipsHtml(cat, from, to) {
+    return cat.slice(from, to).map(r => `
+        <button class="root-chip${r.est ? ' chip-est' : ''}" onclick="window.selectRoot('${escapeHtml(r.key)}')" title="${r.count} mot(s) — ${r.est ? 'racine apparente (estimée)' : 'racine documentée'}">
+            ${r.est ? '🌿' : '🌱'}<span class="root-tif">${escapeHtml(r.tif)}</span><span class="chip-lat">${escapeHtml(r.latin)}</span><span class="chip-count">·${r.count}</span>
+        </button>`).join('');
+}
+
+function renderRootBrowser() {
+    const resultsDiv = document.getElementById('dictResults');
+    if (!resultsDiv) return;
+    if (!isIndexReady) {
+        resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">⏳ Indexation en cours...</div>';
+        return;
+    }
+    // Racine sélectionnée → ses mots
+    if (dictRootSel) {
+        const entries = searchIndex.roots[dictRootSel] || [];
+        const head = entries[0];
+        const first = Math.min(DICT_FIRST_RESULTS, entries.length);
+        resultsDiv.innerHTML = `<button class="root-back" onclick="window.clearRootSel()">⬅ Toutes les racines</button>
+            <div class="root-line" style="margin-bottom:10px;">${head && head.rootEst ? '🌿 Racine apparente :' : '🌱 Racine :'} <span class="root-tif">${escapeHtml(head ? (head.rootTif || latinToTifinagh(head.root)) : '')}</span> <span class="root-lat">(${escapeHtml(head ? head.root : '')})</span> — ${entries.length} mot(s)</div>
+            <div id="dictCount" style="margin-bottom:12px; font-size:0.85rem;">📊 Affichés : ${first} / ${entries.length} résultat(s)</div>` +
+            renderDictEntries(entries, 0, first);
+        dictState = { results: entries, shown: first, query: dictRootSel };
+        updateDictVoirPlusBtn(resultsDiv);
+        return;
+    }
+    // Liste des racines, filtrée par le champ de recherche
+    const q = normalizeText((document.getElementById('dictSearch') || {}).value || '').trim();
+    let cat = rootCatalog();
+    if (q) cat = cat.filter(r => normalizeText(r.latin).indexOf(q) >= 0 || r.tif.indexOf(q) >= 0);
+    const nReal = cat.filter(r => !r.est).length;
+    const nEst = cat.length - nReal;
+    const shown = Math.min(ROOT_FIRST_CHIPS, cat.length);
+    rootState = { chips: cat, shown: shown };
+    resultsDiv.innerHTML = `<div class="root-browser-info">🌱 ${nReal} racine(s) documentée(s) · 🌿 ${nEst} racine(s) apparente(s) — cliquez sur une racine pour voir ses mots</div>
+        <div class="root-chips" id="rootChips">${rootChipsHtml(cat, 0, shown)}</div>`;
+    updateRootVoirPlusBtn();
+}
+
+function updateRootVoirPlusBtn() {
+    const chipsDiv = document.getElementById('rootChips');
+    if (!chipsDiv) return;
+    const rest = rootState.chips.length - rootState.shown;
+    let btn = document.getElementById('voirPlusRootsBtn');
+    if (rest <= 0) { if (btn) btn.remove(); return; }
+    if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'voirPlusRootsBtn';
+        btn.className = 'voir-plus-btn';
+        btn.onclick = showMoreRootChips;
+        chipsDiv.insertAdjacentElement('afterend', btn);
+    }
+    btn.textContent = '👁️ Voir plus (' + rest + ' racine' + (rest > 1 ? 's' : '') + ' restante' + (rest > 1 ? 's' : '') + ')';
+}
+
+function showMoreRootChips() {
+    const chipsDiv = document.getElementById('rootChips');
+    if (!chipsDiv) return;
+    const next = Math.min(rootState.shown + ROOT_BATCH_CHIPS, rootState.chips.length);
+    chipsDiv.insertAdjacentHTML('beforeend', rootChipsHtml(rootState.chips, rootState.shown, next));
+    rootState.shown = next;
+    updateRootVoirPlusBtn();
+}
+window.showMoreRootChips = showMoreRootChips;
+
+function selectRoot(key) { dictRootSel = key; renderRootBrowser(); }
+window.selectRoot = selectRoot;
+function clearRootSel() { dictRootSel = null; renderRootBrowser(); }
+window.clearRootSel = clearRootSel;
+
+
+// Suggestions
+function getSuggestions(prefix) {
+    if (!prefix || prefix.length < 2 || !isIndexReady) return [];
+    const normalized = normalizeText(prefix);
+    const suggestions = new Map();
+    
+    for (let [word, entries] of Object.entries(searchIndex.words)) {
+        if (word.startsWith(normalized)) {
+            for (let entry of entries) {
+                if (!suggestions.has(entry.original)) {
+                    suggestions.set(entry.original, entry);
+                    if (suggestions.size >= 10) break;
+                }
+            }
+        }
+        if (suggestions.size >= 10) break;
+    }
+    
+    if (suggestions.size < 5) {
+        for (let [word, entries] of Object.entries(searchIndex.words)) {
+            if (word.includes(normalized) && !suggestions.has(word)) {
+                for (let entry of entries) {
+                    suggestions.set(entry.original, entry);
+                    if (suggestions.size >= 10) break;
+                }
+            }
+            if (suggestions.size >= 10) break;
+        }
+    }
+    
+    return Array.from(suggestions.values()).slice(0, 8);
+}
+
+// ==================== ÉTAT GLOBAL ====================
+let currentTheme = localStorage.getItem('izrane_theme') || 'dark';
+let favorites = JSON.parse(localStorage.getItem('izrane_favs') || '[]');
+let chatHistory = JSON.parse(localStorage.getItem('izrane_history') || '[]');
+let synth = window.speechSynthesis;
+// 🔊 Lecture vocale automatique des réponses — activée par défaut, mémorisée
+let autoTTS = localStorage.getItem('izrane_auto_tts') !== '0';
+
+// DOM elements
+const chatContainer = document.getElementById('chatContainer');
+const welcomeScreen = document.getElementById('welcomeScreen');
+const userInput = document.getElementById('userInput');
+const suggestionsList = document.getElementById('suggestionsList');
+let suggestionsData = [];
+let selectedSuggestionIndex = -1;
+
+// ==================== UTILITAIRES ====================
+function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+function showToast(msg) { let t=document.createElement('div'); t.textContent=msg; t.style.cssText='position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--accent-color);color:#fff;padding:12px 24px;border-radius:8px;z-index:10000;'; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+
+// Thème
+function toggleTheme() {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    localStorage.setItem('izrane_theme', currentTheme);
+    let icon = document.getElementById('themeIcon');
+    let txt = document.getElementById('themeText');
+    if(icon) icon.textContent = currentTheme === 'dark' ? '🌓' : '🌙';
+    if(txt) txt.textContent = currentTheme === 'dark' ? 'Mode clair' : 'Mode sombre';
+}
+
+// Panels
+function toggleDictionary() { document.getElementById('dictionaryPanel')?.classList.toggle('active'); if (dictMode === 'roots') renderRootBrowser(); else if (dictMode === 'lex') renderLexiconBrowser(); else if (document.getElementById('dictSearch')?.value) searchDictionaryPanel(); }
+function toggleFavorites() { document.getElementById('favoritesPanel')?.classList.toggle('active'); renderFavorites(); }
+function clearAllFavorites() { if(confirm('Supprimer tous les favoris ?')) { favorites = []; localStorage.setItem('izrane_favs', JSON.stringify(favorites)); renderFavorites(); showToast('Favoris effacés'); } }
+
+// Favoris
+function addFavorite(text) {
+    let clean = text.replace(/<[^>]*>/g, '').trim();
+    if(clean && !favorites.includes(clean)) { favorites.push(clean); localStorage.setItem('izrane_favs', JSON.stringify(favorites)); renderFavorites(); showToast('⭐ Ajouté aux favoris'); }
+}
+function removeFavorite(idx) { favorites.splice(idx,1); localStorage.setItem('izrane_favs', JSON.stringify(favorites)); renderFavorites(); }
+function renderFavorites() {
+    let container = document.getElementById('favoritesList');
+    if(!container) return;
+    if(favorites.length===0) { container.innerHTML = '<div style="text-align:center;padding:20px;">⭐ Aucun favori</div>'; return; }
+    container.innerHTML = favorites.map((fav,i) => `<div class="favorite-item" onclick="window.useFavorite('${escapeHtml(fav).replace(/'/g, "\\'")}')"><div class="favorite-question">${escapeHtml(fav)}</div><button class="remove-fav" onclick="event.stopPropagation();window.removeFavorite(${i})">🗑️</button></div>`).join('');
+}
+window.useFavorite = function(text) { if(userInput) { userInput.value = text; sendMessage(); } toggleFavorites(); };
+window.removeFavorite = removeFavorite;
+
+// Historique
+function saveToHistory(user, ai) { chatHistory.push({user, ai, time: Date.now()}); if(chatHistory.length>50) chatHistory.shift(); localStorage.setItem('izrane_history',JSON.stringify(chatHistory)); renderHistory(); }
+function renderHistory() {
+    let histDiv = document.getElementById('historyList');
+    if(!histDiv) return;
+    if(!chatHistory.length) { histDiv.innerHTML = ''; return; }
+    histDiv.innerHTML = chatHistory.slice(-10).reverse().map((h,i) => `<div class="history-item" onclick="window.loadChat(${chatHistory.length-1-i})">${escapeHtml(h.user.substring(0,35))}</div>`).join('');
+}
+window.loadChat = function(idx) {
+    let chat = chatHistory[idx];
+    if(chat && chatContainer) {
+        if(welcomeScreen) welcomeScreen.style.display = 'none';
+        chatContainer.innerHTML = '';
+        addMessageToUI('user', chat.user);
+        addMessageToUI('ai', chat.ai);
+    }
+};
+function newChat() { if(chatContainer) chatContainer.innerHTML = '<div class="welcome-screen" id="welcomeScreen" style="text-align:center;padding:40px;"><h1 style="font-size:32px;">ⵉⵣⵔⴰⵏ AI</h1><p>Nouvelle conversation. Que voulez-vous traduire ?</p></div>'; if(welcomeScreen) welcomeScreen.style.display = 'flex'; }
+function clearChat() { if(confirm('Effacer la conversation ?')) { newChat(); chatHistory = []; localStorage.removeItem('izrane_history'); renderHistory(); } }
+
+// ==================== 🔊 TTS — LECTURE VOCALE AUTOMATIQUE ====================
+// Lit automatiquement la réponse de l'IA dès qu'elle arrive (si activée).
+// Le réglage est mémorisé dans localStorage ('izrane_auto_tts').
+// Tifinagh ⵜⵉⴼⵉⵏⴰⵖ : lu avec la voix HINDI (hi-IN) du navigateur — la seule
+// capable de prononcer les lettres tifinagh (la voix hindi de Google les lit
+// de façon quasi phonétique) ; le reste de la phrase en voix française.
+
+// Texte à lire : seuls les résultats VISIBLES sont lus — les résultats
+// masqués par « Voir plus » (.more-result.hidden) et les boutons sont ignorés.
+function extractSpeakableText(html) {
+    let clean;
+    try {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(html);
+        tmp.querySelectorAll('.more-result.hidden').forEach(el => el.remove());
+        tmp.querySelectorAll('button').forEach(el => el.remove());
+        clean = tmp.textContent || '';
+    } catch (e) {
+        clean = String(html).replace(/<[^>]*>/g, '');
+    }
+    return clean.replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// 🔉 Voix disponibles (le navigateur les charge de façon asynchrone) :
+// on les met en cache et on se resynchronise dès qu'elles arrivent.
+let ttsVoices = [];
+function refreshTtsVoices() { try { ttsVoices = synth ? (synth.getVoices() || []) : []; } catch (e) { ttsVoices = []; } }
+refreshTtsVoices();
+if (synth) { try { synth.onvoiceschanged = refreshTtsVoices; } catch (e) {} }
+
+// Meilleure voix pour un préfixe de langue donné ('fr', 'hi', …)
+function pickTtsVoice(prefix) {
+    try {
+        if (!ttsVoices.length && synth) ttsVoices = synth.getVoices() || [];
+        const p = String(prefix).toLowerCase();
+        return ttsVoices.find(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(p + '-'))
+            || ttsVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(p));
+    } catch (e) { return null; }
+}
+
+// Découpe le texte en segments : tifinagh ⵜⵉⴼⵉⵏⴰⵖ (U+2D30–U+2D7F) d'un côté,
+// écriture latine de l'autre. Espaces et ponctuation restent rattachés au
+// segment courant pour ne pas couper les mots.
+function splitByScript(text) {
+    const segs = [];
+    let buf = '', mode = null;
+    for (const ch of text) {
+        if (!/\p{L}/u.test(ch)) { if (buf) buf += ch; continue; }
+        const tif = /[\u2D30-\u2D7F]/.test(ch);
+        if (mode === null || tif === mode) { mode = tif; buf += ch; continue; }
+        segs.push({ text: buf, tifinagh: mode });
+        mode = tif; buf = ch;
+    }
+    if (buf) segs.push({ text: buf, tifinagh: mode });
+    return segs;
+}
+
+// Lecture segment par segment : chaque portion en tifinagh est envoyée à la
+// voix HINDI (hi-IN) — la seule voix du navigateur capable de prononcer les
+// lettres tifinagh (la voix hindi de Google les lit de façon quasi
+// phonétique) — et chaque portion latine à la voix française. Le moteur
+// vocal met les utterances en file et les lit à la suite.
+function speakText(text, maxChars) {
+    if (!synth) return;
+    synth.cancel();
+    let clean = extractSpeakableText(text);
+    if (!clean) return;
+    if (maxChars && clean.length > maxChars) clean = clean.slice(0, maxChars) + ' … Les autres résultats sont dans la conversation.';
+    splitByScript(clean).forEach(seg => {
+        const u = new SpeechSynthesisUtterance(seg.text);
+        if (seg.tifinagh) {
+            u.lang = 'hi-IN';
+            u.rate = 0.9; // débit légèrement ralenti : chaque lettre est articulée
+            const hi = pickTtsVoice('hi');
+            if (hi) u.voice = hi;
+        } else {
+            u.lang = 'fr-FR';
+            u.rate = 1;
+            const fr = pickTtsVoice('fr');
+            if (fr) u.voice = fr;
+        }
+        try { synth.speak(u); } catch (e) {}
+    });
+}
+
+// Bascule de la lecture automatique (en-tête + barre latérale)
+function toggleAutoTTS() {
+    autoTTS = !autoTTS;
+    localStorage.setItem('izrane_auto_tts', autoTTS ? '1' : '0');
+    updateAutoTtsUI();
+    if (!autoTTS && synth) synth.cancel();
+    showToast(autoTTS ? '🔊 Lecture automatique activée' : '🔇 Lecture automatique désactivée');
+}
+
+// Met à jour l'apparence des boutons selon l'état
+function updateAutoTtsUI() {
+    const btn = document.getElementById('autoTtsBtn');
+    if (btn) {
+        btn.textContent = autoTTS ? '🔊' : '🔇';
+        btn.title = autoTTS ? 'Lecture automatique : activée' : 'Lecture automatique : désactivée';
+        btn.classList.toggle('tts-on', autoTTS);
+        btn.classList.toggle('tts-off', !autoTTS);
+    }
+    const icon = document.getElementById('autoTtsIcon');
+    if (icon) icon.textContent = autoTTS ? '🔊' : '🔇';
+    const txt = document.getElementById('autoTtsText');
+    if (txt) txt.textContent = 'TTS automatique : ' + (autoTTS ? 'activé' : 'désactivé');
+}
+
+// Partage
+async function shareResult(word, translation) {
+    let shareText = `📖 Izran AI - Résultat\n🔍 "${word}"\n📝 ${translation}`;
+    if(navigator.share) { try { await navigator.share({title:'Izran AI', text:shareText}); showToast('Partagé'); } catch(e) {} }
+    else { navigator.clipboard.writeText(shareText); showToast('Copié !'); }
+}
+
+// ==================== GÉNÉRATION RÉPONSE ====================
+function smartGenerateResponse(input) {
+    if (!isIndexReady) {
+        return "⏳ Indexation du dictionnaire en cours... Veuillez patienter quelques secondes.";
+    }
+    
+    const lower = input.toLowerCase().trim();
+    const results = intelligentSearch(input);
+    
+    if (results.length > 0) {
+        // Les CHAT_FIRST_RESULTS premiers résultats sont visibles ; les suivants
+        // sont masqués (classe .more-result.hidden) et révélés par « Voir plus ».
+        let response = `<div class="result-count">🔍 ${results.length} résultat(s) trouvé(s)</div><div class="results-expandable">`;
+        results.forEach((r, idx) => {
+            const rbn = ribbonFor(r.source);
+            const extra = idx >= CHAT_FIRST_RESULTS ? ' more-result hidden' : '';
+            response += `<div class="${extra.trim()}" style="margin-bottom:14px; padding:10px; background:var(--bg-primary); border-radius:8px;${rbn ? ' border-left:3px solid ' + rbn.color + ';' : ''}">
+                <span style="color:var(--accent-color); font-weight:bold;">📖 ${escapeHtml(r.original)}</span><br>
+                ${wordLineHtml(r)}
+                <span style="font-size:0.95rem;">→ ${escapeHtml(r.translation)}</span>
+                <div style="font-size:0.7rem; margin-top:5px;">📚 ${badgeHtml(r.source)}</div>
+                ${r.root ? `<div class="root-line${r.rootEst ? ' root-est' : ''}">${r.rootEst ? '🌿 Racine apparente :' : '🌱 Racine :'} <span class="root-tif">${escapeHtml(r.rootTif || latinToTifinagh(r.root))}</span> <span class="root-lat">(${escapeHtml(r.root)})</span></div>` : ''}
+            </div>`;
+        });
+        if (results.length > CHAT_FIRST_RESULTS) {
+            const rest = results.length - CHAT_FIRST_RESULTS;
+            response += `<button class="voir-plus-btn" data-mode="expand" onclick="window.showMoreResults(this)">👁️ Voir plus (${rest} restant${rest > 1 ? 's' : ''})</button>`;
+        }
+        response += `</div>`;
+        return response;
+    }
+    
+    if (lower.includes('bonjour')||lower.includes('azul')||lower.includes('salut')) 
+        return 'ⴰⵣⵓⵍ ! Bonjour, que cherchez-vous à traduire ? 📖\n\n🎨 Essayez aussi Tsawer-Ai pour générer des images 4K !';
+    if (lower.includes('merci')||lower.includes('tqadcht')||lower.includes('chokran')) 
+        return 'ⵛⵓⴽⵔⴰⵏⵏ ! Avec plaisir. N\'hésitez pas à me demander d\'autres traductions.';
+    if (lower.includes('aide')||lower.includes('help')) 
+        return '🔧 **Aide**\n\n• Traduction français ↔ tifinagh\n• Recherche intelligente dans tout le dictionnaire\n• Suggestions en temps réel\n• Favoris pour sauvegarder vos traductions\n• Lecture vocale 🔊 (tifinagh en voix hindi)\n• Racines en tifinagh : 🌱 documentées (Serhoual, Taïfi, Provotelle) + 🌿 apparentes (toutes les variantes)\n• Transcription tifinagh puis latine du mot pour chaque variante (ex. ⴰⵏⴰⴱⴷⵓ (anabdou))\n• Filtre « par racine » dédié dans le dictionnaire (Mots / Racines)\n• Recherche par lexique 📖 : parcourir et chercher dans chaque variante isolément (Mots / Racines / Lexiques)\n• Partage des résultats 📤\n• 🎨 Tsawer-Ai : Générateur d\'images 4K téléchargeables';
+    
+    return "❓ Aucun résultat trouvé. Essayez d'autres mots, des racines, ou consultez le dictionnaire complet (📚).\n\n🎨 Vous pouvez aussi essayer Tsawer-Ai pour créer des images !";
+}
+
+// ==================== INTERFACE MESSAGES ====================
+function addMessageToUI(role, content) {
+    if(!chatContainer) return;
+    if(welcomeScreen && chatContainer.children.length===0) welcomeScreen.style.display = 'none';
+    let div = document.createElement('div');
+    div.className = `message ${role}`;
+    let avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = role === 'user' ? '👤' : '🤖';
+    let contentDiv = document.createElement('div');
+    contentDiv.className = 'message-content';
+    contentDiv.innerHTML = content;
+    
+    if(role === 'ai') {
+        let btnGroup = document.createElement('div');
+        btnGroup.style.marginTop = '12px';
+        let ttsBtn = document.createElement('button');
+        ttsBtn.innerHTML = '🔊';
+        ttsBtn.className = 'tts-btn';
+        ttsBtn.title = 'Écouter la prononciation';
+        ttsBtn.onclick = () => speakText(contentDiv.innerHTML);
+        btnGroup.appendChild(ttsBtn);
+        
+        let favBtn = document.createElement('button');
+        favBtn.innerHTML = '⭐';
+        favBtn.className = 'tts-btn';
+        favBtn.title = 'Ajouter aux favoris';
+        favBtn.onclick = () => addFavorite(content);
+        btnGroup.appendChild(favBtn);
+        
+        let shareBtn = document.createElement('button');
+        shareBtn.innerHTML = '📤 Partager';
+        shareBtn.className = 'share-result-btn';
+        shareBtn.onclick = () => { shareResult(userInput?.value || 'traduction', content.replace(/<[^>]*>/g, '')); };
+        btnGroup.appendChild(shareBtn);
+        contentDiv.appendChild(btnGroup);
+    }
+    div.appendChild(avatar);
+    div.appendChild(contentDiv);
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function showTyping() { let typing = document.createElement('div'); typing.className = 'message ai'; typing.id='typingIndicator'; typing.innerHTML = '<div class="message-avatar">🤖</div><div class="message-content"><div class="typing-indicator"><span></span><span></span><span></span></div></div>'; chatContainer.appendChild(typing); chatContainer.scrollTop = chatContainer.scrollHeight; }
+function hideTyping() { let el = document.getElementById('typingIndicator'); if(el) el.remove(); }
+
+function sendMessage() {
+    let text = userInput.value.trim();
+    if(!text) return;
+    if(welcomeScreen) welcomeScreen.style.display = 'none';
+    addMessageToUI('user', escapeHtml(text));
+    userInput.value = '';
+    suggestionsList.classList.remove('active');
+    showTyping();
+    // 🔊 Déverrouille le moteur vocal pendant le geste utilisateur (iOS/Safari
+    // et politique d'autoplay de Chrome) — utterance muette, annulée ensuite.
+    if (autoTTS && synth) { try { const unlock = new SpeechSynthesisUtterance(' '); unlock.volume = 0; synth.speak(unlock); } catch (e) {} }
+    setTimeout(() => {
+        let response = smartGenerateResponse(text);
+        addMessageToUI('ai', response);
+        saveToHistory(text, response);
+        hideTyping();
+        // 🔊 Lecture automatique de la réponse (résultats visibles uniquement)
+        if (autoTTS) speakText(response, 900);
+    }, 400);
+}
+
+// ==================== SUGGESTIONS ====================
+function updateSuggestions(query) {
+    if(!query || query.length < 2 || !isIndexReady) { suggestionsList.classList.remove('active'); return; }
+    const suggestions = getSuggestions(query);
+    if (suggestions.length === 0) { suggestionsList.classList.remove('active'); return; }
+    
+    suggestionsData = suggestions;
+    suggestionsList.innerHTML = suggestionsData.map((s, i) => `
+        <div class="suggestion-item" data-index="${i}">
+            <span class="suggestion-fr">${escapeHtml(s.original)}</span>
+            <span class="suggestion-tif">${escapeHtml(s.translation)}</span>
+            ${badgeHtml(s.source)}
+        </div>
+    `).join('');
+    suggestionsList.classList.add('active');
+    
+    document.querySelectorAll('.suggestion-item').forEach((item, idx) => {
+        item.onclick = () => { userInput.value = suggestionsData[idx].original; sendMessage(); };
+    });
+}
+
+userInput.addEventListener('input', (e) => updateSuggestions(e.target.value));
+userInput.addEventListener('keydown', (e) => {
+    if(!suggestionsList.classList.contains('active')) return;
+    let items = document.querySelectorAll('.suggestion-item');
+    if(e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedSuggestionIndex = Math.min(selectedSuggestionIndex + 1, items.length - 1);
+        updateSelection(items);
+    } else if(e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedSuggestionIndex = Math.max(selectedSuggestionIndex - 1, -1);
+        updateSelection(items);
+    } else if(e.key === 'Enter' && selectedSuggestionIndex >= 0) {
+        e.preventDefault();
+        userInput.value = suggestionsData[selectedSuggestionIndex].original;
+        sendMessage();
+    } else if(e.key === 'Escape') {
+        suggestionsList.classList.remove('active');
+        selectedSuggestionIndex = -1;
+    }
+});
+function updateSelection(items) {
+    items.forEach((item, i) => item.classList.toggle('selected', i === selectedSuggestionIndex));
+}
+document.addEventListener('click', (e) => { if(!e.target.closest('.input-wrapper')) suggestionsList.classList.remove('active'); });
+
+// ==================== DICTIONNAIRE PANEL ====================
+function searchDictionaryPanel() {
+    let q = document.getElementById('dictSearch')?.value.toLowerCase().trim();
+    let resultsDiv = document.getElementById('dictResults');
+    // 🌱 Mode « par racine » : le champ filtre les racines (vide = toutes).
+    // Saisir du texte retire la sélection en cours.
+    if (dictMode === 'roots') { dictRootSel = null; renderRootBrowser(); return; }
+    // 📖 Mode « par lexique » : sans sélection, le champ filtre la liste des
+    // lexiques ; avec un lexique ouvert, il cherche DANS ce lexique.
+    if (dictMode === 'lex') { renderLexiconBrowser(); return; }
+    if (!isIndexReady) { 
+        resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">⏳ Indexation en cours...</div>'; 
+        return; 
+    }
+    if (!q) { 
+        resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">🔍 Tapez un mot ou une expression...</div>'; 
+        return; 
+    }
+    
+    const results = intelligentSearch(q);
+    if (results.length === 0) {
+        resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">❌ Aucun résultat trouvé</div>';
+        dictState = { results: [], shown: 0, query: q };
+    } else {
+        // Affichage progressif : DICT_FIRST_RESULTS résultats d'abord, puis des
+        // lots de DICT_BATCH_RESULTS révélés par le bouton « Voir plus ».
+        dictState = { results: results, shown: 0, query: q };
+        const first = Math.min(DICT_FIRST_RESULTS, results.length);
+        resultsDiv.innerHTML = `<div id="dictCount" style="margin-bottom:12px; font-size:0.85rem;">📊 Affichés : ${first} / ${results.length} résultat(s)</div>` +
+            renderDictEntries(results, 0, first);
+        dictState.shown = first;
+        updateDictVoirPlusBtn(resultsDiv);
+    }
+}
+window.insertAndSearch = function(word) { if(userInput) userInput.value = word; sendMessage(); toggleDictionary(); };
+document.getElementById('dictSearch')?.addEventListener('input', searchDictionaryPanel);
+
+// ==================== MODAL IFRAME ====================
+const modal = document.getElementById('iframeModal');
+const iframe = document.getElementById('contentFrame');
+let currentUrl = '';
+
+function openModalWithUrl(url, title) {
+    if (!modal || !iframe) return;
+    const allowedDomains = ['nekoweb.org', 'melodyno.com', 'netlify.app', 'cat-ai.nekoweb.org', 'openstreetmap.org', 'cat-ai.neocities.org', 'quran.com', 'izrane.net'];
+    let isValid = false;
+    try {
+        let host = new URL(url).hostname;
+        isValid = allowedDomains.some(d => host.includes(d) || host === d);
+    } catch(e) { isValid = false; }
+    
+    if (!isValid) {
+        showToast('⚠️ Domaine non autorisé');
+        return;
+    }
+    
+    currentUrl = url;
+    const titleEl = document.getElementById('iframeTitle');
+    if (titleEl) titleEl.textContent = title || '📦 Outil externe';
+    iframe.src = url;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    showToast(`🔓 ${title || 'Outil'} ouvert`);
+}
+
+function closeModal() {
+    if (modal) {
+        modal.classList.remove('active');
+        if (iframe) iframe.src = 'about:blank';
+        document.body.style.overflow = '';
+        showToast('Modal fermé');
+    }
+}
+
+function reloadFrame() {
+    if (iframe && currentUrl) {
+        iframe.src = currentUrl;
+        showToast('🔄 Rechargement...');
+    }
+}
+
+function setupIframeModal() {
+    const closeBtn = document.getElementById('closeIframeBtn');
+    const reloadBtn = document.getElementById('reloadFrame');
+    if (closeBtn) closeBtn.onclick = closeModal;
+    if (reloadBtn) reloadBtn.onclick = reloadFrame;
+    if (modal) {
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal && modal.classList.contains('active')) closeModal(); });
+    
+    document.querySelectorAll('.iframe-trigger').forEach(btn => {
+        btn.removeEventListener('click', handleIframeClick);
+        btn.addEventListener('click', handleIframeClick);
+    });
+}
+
+function handleIframeClick(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = this.dataset.url;
+    const title = this.dataset.title || this.title || 'Outil externe';
+    if (url) openModalWithUrl(url, title);
+}
+
+// ==================== INITIALISATION ====================
+function showAbout() { 
+    alert('ⵉⵣⵔⴰⵏ AI V8.3\n\n🤖 Assistant Tamazight/Tifinagh intelligent\n\n✨ Fonctionnalités :\n• Indexation complète des dictionnaires\n• 🎀 Ruban de couleur par variante : Rif, Atlas, Atlas central, Blida, Canaries, Chaoui, Mozabite, Nafusi, Siwi, Tachelhit, Tamazir\'t, Touareg, Tunisie, Zenaga\n• Recherche par mots-clés et phrases\n• Suggestions en temps réel\n• Traduction bidirectionnelle\n• Favoris et historique\n• Lecture vocale 🔊 (tifinagh en voix hindi)\n• Racines en tifinagh : 🌱 documentées (Serhoual, Taïfi, Provotelle) + 🌿 apparentes (toutes les variantes)\n• Transcription tifinagh puis latine du mot pour chaque variante (ex. ⴰⵏⴰⴱⴷⵓ (anabdou))\n• Filtre « par racine » dédié dans le dictionnaire (Mots / Racines)\n• Recherche par lexique 📖 : parcourir et chercher dans chaque variante isolément (Mots / Racines / Lexiques)\n• Partage des résultats 📤\n © 2027 Izran AI — Built with ❤️ for Tamazight'); 
+}
+
+// Exports globaux
+window.toggleTheme = toggleTheme;
+window.toggleDictionary = toggleDictionary;
+window.toggleFavorites = toggleFavorites;
+window.sendMessage = sendMessage;
+window.clearChat = clearChat;
+window.newChat = newChat;
+window.speakText = speakText;
+window.toggleAutoTTS = toggleAutoTTS;
+window.addFavorite = addFavorite;
+window.showAbout = showAbout;
+window.clearAllFavorites = clearAllFavorites;
+window.insertAndSearch = insertAndSearch;
+window.openModalWithUrl = openModalWithUrl;
+window.closeModal = closeModal;
+window.reloadFrame = reloadFrame;
+
+// Lancement
+function initTheme() { document.documentElement.setAttribute('data-theme', currentTheme); let icon = document.getElementById('themeIcon'); if(icon) icon.textContent = currentTheme === 'dark' ? '🌓' : '🌙'; }
+initTheme();
+renderHistory();
+setupIframeModal();
+updateAutoTtsUI();
+
+// Chargement différé des dictionnaires
+function loadDictionariesAndIndex() {
+    const checkDictionaries = () => {
+        if (window.dicoOldData || window.dico1 || window.dico2 || window.dictionary || window.dicoTraductions ||
+            window.dicoTamazirt || window.dicoBlida || window.dicoChawi1 || window.dicoMoz1 || window.dicoTouareg1 ||
+            window.dicoSiwi || window.dicoZenaga1 || window.DICO_TACHELHIT || window.DICO_ATLAS_ACF ||
+            window.DICO_ATLAS_CENTRAL || window.DICO_CANARIES || window.DICO_TUNISIE || window.dicoNafusa1) {
+            console.log("Dictionnaires détectés, indexation...");
+            indexAllSources();
+        } else {
+            console.log("Attente des dictionnaires...");
+            setTimeout(checkDictionaries, 500);
+        }
+    };
+    setTimeout(checkDictionaries, 100);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadDictionariesAndIndex);
+} else {
+    loadDictionariesAndIndex();
+}
+</script>
+<!-- Chargement des dictionnaires APRÈS le script principal -->
+<script src="dico1.js"></script>
+<script src="dico2.js"></script>
+<script src="dico-old.js"></script>
+<script src="dictionnaire.js"></script>
+<script src="dico-proverbes.js"></script>
+<script src="dico-traductions.js"></script>
+
+<!-- 🎀 Dictionnaires des variantes tamazight — un ruban de couleur par variété -->
+<script src="dico-atlas.js"></script>          <!-- 🍓 Atlas (ACF) — Zaouiat Ahansal — ruban framboise -->
+<script src="dico-atlas-central.js"></script>  <!-- 🩶 Atlas central (TAÏFI 1991) — ruban gris métallique -->
+<script src="dico-blida.js"></script>          <!-- 🔴 Blida — Atlas blidéen — ruban rouge -->
+<script src="dico-canaries.js"></script>       <!-- 🟦 Canaries — lanzaroteño — ruban bleu ciel -->
+<script src="dico-chawi1.js"></script>         <!-- 🟠 Chaoui (1) — Aurès — ruban orange -->
+<script src="dico-chawi2.js"></script>         <!-- 🟠 Chaoui (2) — Aurès — ruban orange -->
+<script src="dico-moz1.js"></script>           <!-- 🟣 Mozabite (1) — M'zab — ruban violet -->
+<script src="dico-moz2.js"></script>           <!-- 🟣 Mozabite (2) — M'zab — ruban violet -->
+<script src="dico-moz3.js"></script>           <!-- 🟣 Mozabite (3) — M'zab — ruban violet -->
+<script src="dico-nafusa1.js"></script>        <!-- 🟤 Nafusi — Djebel Nafusa (Libye) — ruban brun -->
+<script src="dico-siwi.js"></script>           <!-- 🤍 Siwi — oasis de Siwa (Égypte) — ruban blanc -->
+<script src="dico-tachelhit.js"></script>      <!-- ⚪ Tachelhit — Souss — ruban argenté -->
+<script src="dico-tamazirt.js"></script>       <!-- 🌸 Tamazir't — Qalaat Es-Sened (Tunisie) — ruban rose -->
+<script src="dico-touareg1.js"></script>       <!-- 🔵 Touareg (1) — MASQUERAY 1893 — ruban bleu indigo -->
+<script src="dico-touareg2.js"></script>       <!-- 🔵 Touareg (2) — MASQUERAY 1893 — ruban bleu indigo -->
+<script src="dico-tunisie.js"></script>        <!-- 🩵 Tunisie — mots d'origine amazighe — ruban turquoise -->
+<script src="dico-zenaga.js"></script>         <!-- 🟨 Zenaga — Trarza (Sénégal/Mauritanie) — ruban jaune -->
+
+
+
+<script>
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('SW enregistré:', reg))
+            .catch(err => console.log('Erreur SW:', err));
+    });
+}
+</script>
+</body>
+</html>
