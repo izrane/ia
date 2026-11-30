@@ -476,7 +476,6 @@
         <div class="sidebar-btn" onclick="window.openLexiconBrowser()"><span>📖</span><span>Lexiques</span></div>
         <div class="sidebar-btn" onclick="clearChat()"><span>🗑️</span><span>Effacer</span></div>
         <div class="sidebar-btn" onclick="toggleFavorites()"><span>⭐</span><span>Favoris</span></div>
-        <div class="sidebar-btn" onclick="toggleTheme()"><span id="themeIcon">🌓</span><span id="themeText">Mode clair</span></div>
         <div class="sidebar-btn" onclick="toggleAutoTTS()"><span id="autoTtsIcon">🔊</span><span id="autoTtsText">TTS automatique : activé</span></div>
         <div class="sidebar-btn" onclick="showAbout()"><span>ℹ️</span><span>À propos</span></div>
     </div>
@@ -484,10 +483,11 @@
 <main class="main-content">
     <header class="chat-header">
         <a class="icon-btn" href="/" target="_blank">🏠</a>
-         <button class="icon-btn iframe-trigger" title="📤 ⴰⵎⴰⵣⵉⵖ Social" data-url="https://social.melodyno.com//search" data-title="📤 ⴰⵎⴰⵣⵉⵖ Social">📤</button>
         <button class="icon-btn iframe-trigger" title="🎥 Izran Melody" data-url="https://cat-ai.nekoweb.org/izran/" data-title="🎥 Izran NaRif Music">🎥</button>
         <button class="icon-btn iframe-trigger" title="🎵 Mazika" data-url="https://cat-ai.nekoweb.org/mazika.html" data-title="🎵 Mazika">🎵</button>
         <button class="icon-btn iframe-trigger" title="🗺️ Map Karta" data-url="https://cat-ai.nekoweb.org/map.html" data-title="🗺️ Map Karta">🗺️</button>
+         <button class="icon-btn iframe-trigger" title="🖨️ My Office" data-url="https://chatmbr.net/myoffice.html" data-title="🖨️ My Office">🖨️</button>
+        <button class="icon-btn iframe-trigger" title="🤡 emoji" data-url="https://chatmbr.net/emoji.html" data-title="🤡 emoji">🤡</button>
         <button class="icon-btn" onclick="toggleFavorites()">⭐</button>
         <button class="icon-btn" onclick="toggleDictionary()">📚</button>
         <button class="icon-btn tts-on" id="autoTtsBtn" onclick="toggleAutoTTS()" title="Lecture automatique : activée">🔊</button>
@@ -2084,7 +2084,7 @@ let currentUrl = '';
 
 function openModalWithUrl(url, title) {
     if (!modal || !iframe) return;
-    const allowedDomains = ['nekoweb.org', 'melodyno.com', 'netlify.app', 'cat-ai.nekoweb.org', 'openstreetmap.org', 'cat-ai.neocities.org', 'quran.com', 'izrane.net'];
+    const allowedDomains = ['nekoweb.org', 'melodyno.com', 'netlify.app', 'cat-ai.nekoweb.org', 'openstreetmap.org', 'cat-ai.neocities.org', 'quran.com', 'izrane.net' , 'chatmbr.net'];
     let isValid = false;
     try {
         let host = new URL(url).hostname;
