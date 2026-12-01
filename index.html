@@ -1,9 +1,12 @@
+
+
 <!DOCTYPE html>
 <html lang="fr" data-theme="dark">
-<head>
+<head><script src="/.nekoweb-api/static/site.js" defer></script>
     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ⵉⵣⵔⴰⵏ AI V8.3</title>
+ 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ⵉⵣⵔⴰⵏ AI V8.1</title>
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#3b82f6">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -229,7 +232,7 @@
         .dict-entry:hover { transform: translateX(-4px); background: var(--bg-primary); }
         .dict-word { font-weight: 600; color: var(--accent-color); }
         .dict-source { font-size: 0.7rem; opacity: 0.8; margin-top: 4px; }
-        /* 🌱 Racines transcrites en tifinagh (TAÏFI, PROVOTELLE, SERHROUAL) + 🌿 apparentes (toutes variantes) */
+        /* 🌱 Racines transcrites en tifinagh (TAÏFI, PROVOTELLE, SERHROUAL) + 🌿 apparentes (Touareg) */
         .root-line { font-size: 0.75rem; margin-top: 5px; color: var(--text-secondary); }
         .root-line .root-tif { font-family: var(--tarifit-font); color: var(--accent-color); font-size: 1.05rem; letter-spacing: 1px; }
         .root-line .root-lat { opacity: 0.65; font-size: 0.7rem; }
@@ -239,7 +242,7 @@
         .word-line .word-tif { font-family: var(--tarifit-font); color: var(--accent-color); font-size: 1rem; letter-spacing: 1px; }
         .word-line .word-lat { opacity: 0.65; font-size: 0.7rem; }
 
-        /* ═══════════ 🌱📖 FILTRES « PAR RACINE » ET « PAR LEXIQUE » (Mots / Racines / Lexiques) ═══════════ */
+        /* ═══════════ 🌱 FILTRE « PAR RACINE » (Mots / Racines + puces) ═══════════ */
         .dict-mode-bar { display: flex; gap: 8px; margin: 10px 0 6px 0; }
         .dict-mode-btn { flex: 1; padding: 8px 10px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
         .dict-mode-btn.active { background: var(--accent-color); color: #fff; border-color: var(--accent-color); font-weight: 600; }
@@ -252,15 +255,6 @@
         .root-chip.chip-est { font-style: italic; opacity: 0.88; }
         .root-back { display: block; width: 100%; padding: 8px; margin-bottom: 10px; background: transparent; border: 1px dashed var(--border-color); color: var(--accent-color); border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
         .root-browser-info { font-size: 0.8rem; margin-top: 8px; opacity: 0.85; }
-
-        /* ═══════════ 📖 RECHERCHE PAR LEXIQUE (par variante) ═══════════ */
-        .lex-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-        .lex-card { display: block; width: 100%; text-align: left; padding: 12px 14px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-left: 4px solid var(--accent-color); border-radius: 10px; cursor: pointer; transition: all 0.2s; font-family: inherit; color: var(--text-primary); }
-        .lex-card:hover { transform: translateX(4px); border-color: var(--accent-color); background: var(--bg-primary); }
-        .lex-card .lex-desc { font-size: 0.75rem; color: var(--text-secondary); margin-top: 5px; }
-        .lex-card .lex-stats { font-size: 0.7rem; margin-top: 6px; opacity: 0.85; }
-        .lex-head { margin: 4px 0 10px 0; }
-        .lex-head .lex-desc { font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px; }
 
         /* ═══════════ 👁️ BOUTON « VOIR PLUS » ═══════════
            Affichage progressif des résultats : le chat montre 6 résultats puis
@@ -473,17 +467,20 @@
     <div class="sidebar-footer">
         <div class="sidebar-btn" onclick="toggleDictionary()"><span>📚</span><span>Dictionnaire</span></div>
         <div class="sidebar-btn" onclick="window.openRootBrowser()"><span>🌱</span><span>Racines</span></div>
-        <div class="sidebar-btn" onclick="window.openLexiconBrowser()"><span>📖</span><span>Lexiques</span></div>
         <div class="sidebar-btn" onclick="clearChat()"><span>🗑️</span><span>Effacer</span></div>
+        <div class="sidebar-btn" onclick="toggleFavorites()"><span>⭐</span><span>Favoris</span></div>
+        <div class="sidebar-btn" onclick="toggleTheme()"><span id="themeIcon">🌓</span><span id="themeText">Mode clair</span></div>
+        <div class="sidebar-btn" onclick="toggleAutoTTS()"><span id="autoTtsIcon">🔊</span><span id="autoTtsText">TTS automatique : activé</span></div>
         <div class="sidebar-btn" onclick="showAbout()"><span>ℹ️</span><span>À propos</span></div>
     </div>
 </aside>
 <main class="main-content">
     <header class="chat-header">
         <a class="icon-btn" href="/" target="_blank">🏠</a>
+                               <button class="icon-btn iframe-trigger" title="📤 ⴰⵎⴰⵣⵉⵖ Social" data-url="https://social.melodyno.com//search" data-title="📤 ⴰⵎⴰⵣⵉⵖ Social">📤</button>
         <button class="icon-btn iframe-trigger" title="🎥 Izran Melody" data-url="https://cat-ai.nekoweb.org/izran/" data-title="🎥 Izran NaRif Music">🎥</button>
         <button class="icon-btn iframe-trigger" title="🎵 Mazika" data-url="https://cat-ai.nekoweb.org/mazika.html" data-title="🎵 Mazika">🎵</button>
-         <button class="icon-btn iframe-trigger" title="🖨️ My Office" data-url="https://chatmbr.net/myoffice.html" data-title="🖨️ My Office">🖨️</button>
+        <button class="icon-btn iframe-trigger" title="🗺️ Map Karta" data-url="https://cat-ai.nekoweb.org/map.html" data-title="🗺️ Map Karta">🗺️</button>
         <button class="icon-btn" onclick="toggleFavorites()">⭐</button>
         <button class="icon-btn" onclick="toggleDictionary()">📚</button>
         <button class="icon-btn tts-on" id="autoTtsBtn" onclick="toggleAutoTTS()" title="Lecture automatique : activée">🔊</button>
@@ -492,20 +489,17 @@
     
     <!-- Button-group pour les outils -->
     <div class="button-group">
- <button class="icon-btn iframe-trigger" title="🔍 Search-Ai" data-url="https://web.melodyno.com" data-title="🔍 Search-Ai">🔍Web</button>
-<button class="icon-btn iframe-trigger" title="🎨 Tsawer-Ai - Générateur d'images 4K" data-url="https://cat-ai.nekoweb.org/tsawer-ai/index.html" data-title="🎨 Tsawer-Ai 4K">🎨</button>
- <button class="icon-btn iframe-trigger" title="🗺️ Map Karta" data-url="https://cat-ai.nekoweb.org/map.html" data-title="🗺️ Map Karta">🗺️</button>
- <button class="icon-btn iframe-trigger" title="🤡 emoji" data-url="https://chatmbr.net/emoji.html" data-title="🤡 emoji">🤡</button>
- <button class="icon-btn iframe-trigger" title="🕌 Quran Kareem" data-url="https://quran.com/ar/al-fatihah" data-title="🕌 Quran Kareem">🕌</button>
- <button class="icon-btn iframe-trigger" title="🎮 Jeux en ligne" data-url="https://cat-ai.nekoweb.org/jeux/index.html" data-title="🎮 Jumanja - Jeux en ligne">🎮</button>
-        
+ <button class="icon-btn iframe-trigger" title="🔍 Search-Ai" data-url="https://web.melodyno.com" data-title="🔍 Search-Ai">🔍 Web</button>
+<button class="icon-btn iframe-trigger" title="🎨 Tsawer-Ai - Générateur d'images 4K" data-url="https://cat-ai.nekoweb.org/tsawer-ai/index.html" data-title="🎨 Tsawer-Ai 4K">🎨 Art</button>
+ <button class="icon-btn iframe-trigger" title="🎮 Jeux en ligne" data-url="https://cat-ai.nekoweb.org/jeux/index.html" data-title="🎮 Jumanja - Jeux en ligne">🎮Jeu</button>
+ <button class="icon-btn iframe-trigger" title="📖 Quran Kareem" data-url="https://quran.com/ar/al-fatihah" data-title="📖 Quran Kareem">📖 Quran</button>
     </div>
     <div id="ww_253f592117957" v='1.3' loc='auto' a='{"t":"ticker","lang":"fr","sl_lpl":1,"ids":[],"font":"Arial","sl_ics":"one_a","sl_sot":"celsius","cl_bkg":"image","cl_font":"#FFFFFF","cl_cloud":"#FFFFFF","cl_persp":"#81D4FA","cl_sun":"#FFC107","cl_moon":"#FFC107","cl_thund":"#FF5722"}'>Plus de prévisions: <a href="https://meteolongue.com/paris_meteo_25_jours/" id="ww_253f592117957_u" target="_blank">Meteo a 25 jours</a></div><script async src="https://app3.weatherwidget.org/js/?id=ww_253f592117957"></script><br>
     <div class="chat-container" id="chatContainer">
         <div class="welcome-screen" id="welcomeScreen" style="text-align:center; padding:40px;">
-            <h1 style="font-size:32px; margin-bottom:16px;">ⵉⵣⵔⴰⵏ AI V8.3</h1>
+            <h1 style="font-size:32px; margin-bottom:16px;">ⵉⵣⵔⴰⵏ AI V8.1</h1>
             <p style="margin-bottom:8px;">Assistant Tamazight/Tifinagh intelligent</p>
-            <p style="font-size:14px; opacity:0.8;">Traduction • Suggestions • Indexation complète • Rubans par variante • Racines 🌱🌿 • ⵜⵉⴼⵉⵏⴰⵖ + latin • Lexiques 📖</p>
+            <p style="font-size:14px; opacity:0.8;">Traduction • Suggestions • Indexation complète • Rubans par variante • Racines 🌱🌿 • ⵜⵉⴼⵉⵏⴰⵖ + latin</p>
            <p style="font-size:14px; margin-top:12px;"><center><table><tr><td>
 <div class="a2a_kit a2a_kit_size_32 a2a_default_style">
 <a class="a2a_dd" href="https://www.addtoany.com/share"></a>
@@ -532,11 +526,10 @@
     <div class="panel-header"><div class="panel-title">📚 Dictionnaire Intelligent</div><button onclick="toggleDictionary()">×</button></div>
     <div class="panel-content">
         <input type="text" id="dictSearch" class="search-box" placeholder="Rechercher un mot ou une expression...">
-        <!-- 🌱📖 Filtres dédiés du panneau : Mots / Racines / Lexiques -->
+        <!-- 🌱 Filtre « par racine » : deux modes de recherche dans le panneau -->
         <div id="dictModeBar" class="dict-mode-bar">
             <button id="dictModeWords" class="dict-mode-btn active" onclick="window.setDictMode('words')">🔤 Mots</button>
             <button id="dictModeRoots" class="dict-mode-btn" onclick="window.setDictMode('roots')">🌱 Racines</button>
-            <button id="dictModeLex" class="dict-mode-btn" onclick="window.setDictMode('lex')">📖 Lexiques</button>
         </div>
         <div id="variantsLegend" class="variants-legend"></div>
         <div id="dictResults"></div>
@@ -618,15 +611,14 @@ function renderVariantsLegend() {
     if (!legend) return;
     const labels = Object.keys(variantCounts);
     if (!labels.length) { legend.innerHTML = ''; return; }
-    let html = '<span class="legend-title">🎀 Rubans des variantes tamazight — cliquez sur un ruban pour ouvrir son lexique 📖</span>';
+    let html = '<span class="legend-title">🎀 Rubans des variantes tamazight — chaque dictionnaire porte sa couleur</span>';
     html += labels.map(l => {
         const cnt = variantCounts[l];
         const r = VARIANT_RIBBONS[l];
         const inner = `${escapeHtml(l)} <span style="opacity:.65;">· ${cnt}</span>`;
-        const click = `window.openLexicon('${escapeHtml(l).replace(/'/g, "\\'")}')`;
         return r
-            ? `<span class="badge-var ${r.cls}" style="cursor:pointer;" onclick="${click}" title="${escapeHtml(r.title || ('Variante : ' + l))} — ${cnt} entrées indexées — ouvrir le lexique">${inner}</span>`
-            : `<span class="badge-var badge-neutre" style="cursor:pointer;" onclick="${click}" title="${cnt} entrées indexées — ouvrir le lexique">${inner}</span>`;
+            ? `<span class="badge-var ${r.cls}" title="${escapeHtml(r.title || ('Variante : ' + l))} — ${cnt} entrées indexées">${inner}</span>`
+            : `<span class="badge-var badge-neutre">${inner}</span>`;
     }).join(' ');
     legend.innerHTML = html;
 }
@@ -739,10 +731,10 @@ function tzWordFields(tzWord, srcTif) {
     return { wordTif: tif, wordLat: /^[\u2D30-\u2D7F\s]+$/.test(w) ? '' : w };
 }
 
-// 🌿 Racine apparente (toutes variantes sans racine documentée) : la
-// plupart des dictionnaires n'en documentent pas — on déduit le squelette
-// consonantique du mot amazigh « propre » (voyelles ⴰ ⴻ ⵉ ⵓ retirées).
-// Estimation clairement étiquetée « Racine apparente », distincte des 🌱.
+// 🌿 Racine apparente (Touareg, Masqueray 1893) : ce dictionnaire ne
+// documente pas de racines — on déduit le squelette consonantique du premier
+// mot touareg « propre » (voyelles ⴰ ⴻ ⵉ ⵓ retirées). Estimation clairement
+// étiquetée « Racine apparente », distincte des racines documentées 🌱.
 const TG_FR_STOP = new Set(['pi', 'masc', 'fém', 'fem', 'pl', 'et', 'de', 'du',
     'des', 'le', 'la', 'les', 'un', 'une', 'se', 'dit', 'non', 'ni', 'ou', 'est']);
 function deriveApparentRoot(tg) {
@@ -801,8 +793,7 @@ function indexTifinaghForm(wordTif, wordLat, key, value, sourceName, fields, isP
         original: latIsKey ? key : (wordLat || value),
         translation: latIsKey ? value : key,
         source: sourceName,
-        isPhrase: !!isPhrase,
-        rowSide: 'mirror'
+        isPhrase: !!isPhrase
     }, fields));
 }
 
@@ -811,14 +802,6 @@ function indexTifinaghForm(wordTif, wordLat, key, value, sourceName, fields, isP
 // Ajoute une entrée à l'index (extra.root = racine latine, transcrite en tifinagh)
 function addToIndex(key, value, sourceName, extra) {
     if (!key || !value) return;
-    // 🌿 Racine apparente (TOUTES les variantes) : si la source ne documente
-    // pas de racine, on déduit le squelette consonantique du mot amazigh
-    // latin identifié (wordLat) — Atlas, Blida, Canaries, Chaoui, Mozabite,
-    // Nafusi, Siwi, Tachelhit, Tunisie, Zenaga, Rif… 🌱 reste prioritaire.
-    if (extra && !extra.root && extra.wordLat) {
-        const app = deriveApparentRoot(String(extra.wordLat));
-        if (app) extra = Object.assign({}, extra, { root: app.latin, rootTif: app.tif, rootEst: true });
-    }
     const rootLatin = extra && extra.root ? String(extra.root).trim() : '';
     const rootTif = rootLatin ? (extra && extra.rootTif ? String(extra.rootTif) : latinToTifinagh(rootLatin)) : '';
     const rootFields = rootLatin ? { root: rootLatin, rootTif: rootTif, rootEst: !!(extra && extra.rootEst) } : {};
@@ -836,8 +819,7 @@ function addToIndex(key, value, sourceName, extra) {
         original: key,
         translation: value,
         source: sourceName,
-        isPhrase: key.includes(' ') && key.length > 15,
-        rowSide: 'primary'
+        isPhrase: key.includes(' ') && key.length > 15
     }, rootFields, wordFields));
     
     // Index inversé
@@ -849,8 +831,7 @@ function addToIndex(key, value, sourceName, extra) {
             original: value,
             translation: key,
             source: sourceName,
-            isPhrase: value.includes(' ') && value.length > 15,
-            rowSide: 'mirror'
+            isPhrase: value.includes(' ') && value.length > 15
         }, rootFields, wordFields));
     }
     
@@ -874,11 +855,6 @@ function addToIndex(key, value, sourceName, extra) {
 // Ajoute une phrase (extra.root = racine latine, transcrite en tifinagh)
 function addPhraseToIndex(phrase, translation, sourceName, extra) {
     if (!phrase || !translation) return;
-    // 🌿 Racine apparente : même estimation pour les locutions (1er mot amazigh).
-    if (extra && !extra.root && extra.wordLat) {
-        const app = deriveApparentRoot(String(extra.wordLat));
-        if (app) extra = Object.assign({}, extra, { root: app.latin, rootTif: app.tif, rootEst: true });
-    }
     const rootLatin = extra && extra.root ? String(extra.root).trim() : '';
     const rootTif = rootLatin ? (extra && extra.rootTif ? String(extra.rootTif) : latinToTifinagh(rootLatin)) : '';
     const rootFields = rootLatin ? { root: rootLatin, rootTif: rootTif, rootEst: !!(extra && extra.rootEst) } : {};
@@ -902,8 +878,7 @@ function addPhraseToIndex(phrase, translation, sourceName, extra) {
                 original: phrase,
                 translation: translation,
                 source: sourceName,
-                isPhrase: true,
-                rowSide: 'mirror'
+                isPhrase: true
             }, rootFields, wordFields));
         }
     }
@@ -994,14 +969,11 @@ function indexAllSources() {
     
     // 🎀 Ingestion des dictionnaires de variantes — un ruban par variété
     totalEntries += ingestVariantDictionaries();
-
-    // 📖 Recherche par lexique : un index par variante (bâti après ingestion)
-    const nLexiques = buildLexiconIndex();
     
     isIndexReady = true;
     renderVariantsLegend();
     const loader = document.getElementById('loadingIndicator');
-    if (loader) loader.innerHTML = `✅ Indexation terminée ! ${totalEntries} entrées · ${Object.keys(variantCounts).length} rubans de variantes · ${nLexiques} lexiques.`;
+    if (loader) loader.innerHTML = `✅ Indexation terminée ! ${totalEntries} entrées · ${Object.keys(variantCounts).length} rubans de variantes.`;
     console.log(`✅ Indexation terminée : ${totalEntries} entrées, ${Object.keys(searchIndex.words).length} mots-clés`);
     return totalEntries;
 }
@@ -1197,151 +1169,6 @@ function ingestVariantDictionaries() {
     return total;
 }
 
-// ==================== 📖 RECHERCHE PAR LEXIQUE (TOUTES LES VARIANTES) ====================
-// Chaque dictionnaire constitue un lexique consultable isolément. L'index est
-// bâti juste après l'ingestion : on ne garde que les entrées « primaires »
-// (une seule par ligne de dictionnaire — les alias inverses et tifinagh sont
-// exclus via rowSide), rangées sous le ruban de leur variante.
-let lexiconIndex = {};   // libellé du lexique → entrées
-let lexiconStats = {};   // libellé → { entries, roots, rootsEst, tif }
-let dictLexSel = null;   // lexique sélectionné dans le panneau
-
-function buildLexiconIndex() {
-    lexiconIndex = {};
-    lexiconStats = {};
-    const tally = (label, entry) => {
-        if (!lexiconIndex[label]) { lexiconIndex[label] = []; lexiconStats[label] = { entries: 0, roots: 0, rootsEst: 0, tif: 0 }; }
-        lexiconIndex[label].push(entry);
-        const st = lexiconStats[label];
-        st.entries++;
-        if (entry.root) { if (entry.rootEst) st.rootsEst++; else st.roots++; }
-        if (entry.wordTif) st.tif++;
-    };
-    for (const entries of Object.values(searchIndex.words)) {
-        if (!Array.isArray(entries)) continue;
-        for (const it of entries) {
-            if (it && it.rowSide === 'primary' && it.source) tally(it.source, it);
-        }
-    }
-    for (const p of Object.values(searchIndex.phrases)) {
-        if (p && p.source) tally(p.source, p);
-    }
-    console.log(`📖 Recherche par lexique prête : ${Object.keys(lexiconIndex).length} lexiques indexés`);
-    return Object.keys(lexiconIndex).length;
-}
-
-// Liste des lexiques, les mieux fournis d'abord
-function lexiconLabels() {
-    return Object.keys(lexiconIndex).sort((a, b) =>
-        ((lexiconStats[b] ? lexiconStats[b].entries : 0) - (lexiconStats[a] ? lexiconStats[a].entries : 0)) ||
-        a.localeCompare(b));
-}
-
-// Carte d'un lexique : ruban 🎀 + description + statistiques 📊
-function lexCardHtml(label) {
-    const r = VARIANT_RIBBONS[label];
-    const st = lexiconStats[label] || { entries: 0, roots: 0, rootsEst: 0, tif: 0 };
-    const border = r ? r.color : 'var(--accent-color)';
-    const desc = r ? r.title : 'Source générale du dictionnaire';
-    const stats = `📊 ${st.entries} entrée(s)` +
-        (st.roots ? ` · 🌱 ${st.roots} racines` : '') +
-        (st.rootsEst ? ` · 🌿 ${st.rootsEst} apparentes` : '') +
-        (st.tif ? ` · ⵜ ${st.tif} transcriptions` : '');
-    return `<button class="lex-card" style="border-left-color:${border};" onclick="window.selectLexicon('${escapeHtml(label).replace(/'/g, "\\'")}')" title="Ouvrir le lexique ${escapeHtml(label)}">
-        <div class="lex-name">${badgeHtml(label)}</div>
-        <div class="lex-desc">${escapeHtml(desc)}</div>
-        <div class="lex-stats">${stats}</div>
-    </button>`;
-}
-
-// Vue « par lexique » du panneau : sans sélection, la liste des lexiques
-// (filtrable par le champ) ; avec sélection, le contenu du lexique — le champ
-// cherche alors DANS ce lexique (latin, tifinagh, racine, traduction).
-function renderLexiconBrowser() {
-    const resultsDiv = document.getElementById('dictResults');
-    if (!resultsDiv) return;
-    if (!isIndexReady) {
-        resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">⏳ Indexation en cours...</div>';
-        return;
-    }
-    const q = normalizeText((document.getElementById('dictSearch') || {}).value || '').trim();
-    if (dictLexSel) { renderLexiconEntries(dictLexSel, q); return; }
-    let labels = lexiconLabels();
-    if (q) {
-        // Libellé : sous-chaîne ; description : préfixe de mot (« rif » trouve
-        // « Rif » et « rifain », mais pas « origine »).
-        labels = labels.filter(l => {
-            if (normalizeText(l).indexOf(q) >= 0) return true;
-            const r = VARIANT_RIBBONS[l];
-            if (!r || !r.title) return false;
-            return normalizeText(r.title).split(/\s+/).some(w => w.indexOf(q) === 0);
-        });
-    }
-    resultsDiv.innerHTML = `<div class="root-browser-info">📖 ${Object.keys(lexiconIndex).length} lexiques — cliquez sur une variante pour la parcourir, puis cherchez DANS son lexique</div>
-        <div class="lex-grid">${labels.map(lexCardHtml).join('')}</div>
-        ${labels.length ? '' : '<div style="padding:20px; text-align:center;">❌ Aucun lexique ne correspond à ce filtre</div>'}`;
-}
-
-// Contenu d'un lexique : mot, transcription ⵜⵉⴼⵉⵏⴰⵖ + latine, racine, ruban —
-// avec affichage progressif « Voir plus » (10 puis +15, comme le panneau).
-function renderLexiconEntries(label, q) {
-    const resultsDiv = document.getElementById('dictResults');
-    if (!resultsDiv || !lexiconIndex[label]) return;
-    let entries = lexiconIndex[label];
-    if (q) {
-        entries = entries.filter(r =>
-            normalizeText(r.original).indexOf(q) >= 0 ||
-            normalizeText(r.translation).indexOf(q) >= 0 ||
-            (r.wordTif && normalizeText(r.wordTif).indexOf(q) >= 0) ||
-            (r.wordLat && normalizeText(r.wordLat).indexOf(q) >= 0) ||
-            (r.root && normalizeText(r.root).indexOf(q) >= 0) ||
-            (r.rootTif && normalizeText(r.rootTif).indexOf(q) >= 0));
-    }
-    const r = VARIANT_RIBBONS[label];
-    const head = `<button class="root-back" onclick="window.clearLexSel()">⬅ Tous les lexiques</button>
-        <div class="lex-head">${badgeHtml(label)} <span style="opacity:0.8; font-size:0.85rem;">— ${entries.length} entrée(s)${q ? ' filtrée(s)' : ''}</span>
-        ${r ? `<div class="lex-desc">${escapeHtml(r.title)}</div>` : ''}</div>`;
-    if (!entries.length) {
-        resultsDiv.innerHTML = head + '<div style="padding:20px; text-align:center;">❌ Aucune entrée ne correspond dans ce lexique</div>';
-        dictState = { results: [], shown: 0, query: q };
-        return;
-    }
-    const first = Math.min(DICT_FIRST_RESULTS, entries.length);
-    resultsDiv.innerHTML = head +
-        `<div id="dictCount" style="margin-bottom:12px; font-size:0.85rem;">📊 Affichés : ${first} / ${entries.length} résultat(s)</div>` +
-        renderDictEntries(entries, 0, first);
-    dictState = { results: entries, shown: first, query: q };
-    updateDictVoirPlusBtn(resultsDiv);
-}
-
-function selectLexicon(label) { dictLexSel = label; renderLexiconBrowser(); }
-window.selectLexicon = selectLexicon;
-function clearLexSel() { dictLexSel = null; renderLexiconBrowser(); }
-window.clearLexSel = clearLexSel;
-
-// Ouvre le lexique d'une variante depuis un ruban 🎀 (légende du panneau)
-function openLexicon(label) {
-    const p = document.getElementById('dictionaryPanel');
-    if (p && !p.classList.contains('active')) toggleDictionary();
-    dictMode = 'lex';
-    dictRootSel = null;
-    dictLexSel = label || null;
-    const bw = document.getElementById('dictModeWords');
-    const br = document.getElementById('dictModeRoots');
-    const bl = document.getElementById('dictModeLex');
-    if (bw) bw.classList.toggle('active', false);
-    if (br) br.classList.toggle('active', false);
-    if (bl) bl.classList.toggle('active', true);
-    const inp = document.getElementById('dictSearch');
-    if (inp) inp.placeholder = '📖 Filtrer les lexiques, puis chercher dans le lexique choisi…';
-    renderLexiconBrowser();
-}
-window.openLexicon = openLexicon;
-
-// Ouvre le panneau dictionnaire directement en mode lexiques (sidebar 📖)
-function openLexiconBrowser() { openLexicon(null); }
-window.openLexiconBrowser = openLexiconBrowser;
-
 // Recherche intelligente
 function intelligentSearch(query) {
     if (!query || !isIndexReady) return [];
@@ -1371,12 +1198,11 @@ function intelligentSearch(query) {
         }
     }
     
-    // 🌿 Recherche approximative dans les racines apparentes (toutes variantes) :
+    // 🌿 Recherche approximative dans les racines apparentes (Touareg) :
     // si la requête n'est pas une racine indexée, on propose les squelettes
     // consonantiques qui la CONTIENNENT (« DR » → ⴷⵔⵔⵏ « Idraren »…).
     if (normalized.length >= 2 && searchIndex.rootEstKeys && !searchIndex.roots[normalized]) {
         for (const rk of searchIndex.rootEstKeys) {
-            if (results.size >= 120) break;   // plafond commun des résultats
             if (rk.indexOf(normalized) < 0) continue;
             for (const item of (searchIndex.roots[rk] || [])) {
                 if (!results.has(item.original)) {
@@ -1533,7 +1359,7 @@ window.showMoreDictResults = showMoreDictResults;
 
 // ==================== 🌱 FILTRE « PAR RACINE » ====================
 // Mode dédié du panneau dictionnaire : exploration des racines indexées —
-// 🌱 documentées (Serhoual, Taïfi, Provotelle…) et 🌿 apparentes (toutes variantes).
+// 🌱 documentées (Serhoual, Taïfi, Provotelle…) et 🌿 apparentes (Touareg).
 let dictMode = 'words';            // 'words' | 'roots'
 let dictRootSel = null;            // racine sélectionnée (clé d'index)
 let rootState = { chips: [], shown: 0 };
@@ -1541,24 +1367,18 @@ const ROOT_FIRST_CHIPS = 120;      // puces visibles d'emblée
 const ROOT_BATCH_CHIPS = 120;      // puces révélées par « Voir plus »
 
 function setDictMode(mode) {
-    dictMode = (mode === 'roots' || mode === 'lex') ? mode : 'words';
+    dictMode = (mode === 'roots') ? 'roots' : 'words';
     dictRootSel = null;
-    dictLexSel = null;
     const inp = document.getElementById('dictSearch');
     const bw = document.getElementById('dictModeWords');
     const br = document.getElementById('dictModeRoots');
-    const bl = document.getElementById('dictModeLex');
     if (bw) bw.classList.toggle('active', dictMode === 'words');
     if (br) br.classList.toggle('active', dictMode === 'roots');
-    if (bl) bl.classList.toggle('active', dictMode === 'lex');
     if (inp) inp.placeholder = (dictMode === 'roots')
         ? '🌱 Filtrer les racines (latines ou tifinagh)…'
-        : (dictMode === 'lex')
-            ? '📖 Filtrer les lexiques, puis chercher dans le lexique choisi…'
-            : 'Rechercher un mot ou une expression...';
+        : 'Rechercher un mot ou une expression...';
     if (dictMode === 'words') searchDictionaryPanel();
-    else if (dictMode === 'roots') renderRootBrowser();
-    else renderLexiconBrowser();
+    else renderRootBrowser();
 }
 window.setDictMode = setDictMode;
 
@@ -1593,7 +1413,7 @@ function rootCatalog() {
 
 function rootChipsHtml(cat, from, to) {
     return cat.slice(from, to).map(r => `
-        <button class="root-chip${r.est ? ' chip-est' : ''}" onclick="window.selectRoot('${escapeHtml(r.key)}')" title="${r.count} mot(s) — ${r.est ? 'racine apparente (estimée)' : 'racine documentée'}">
+        <button class="root-chip${r.est ? ' chip-est' : ''}" onclick="window.selectRoot('${escapeHtml(r.key)}')" title="${r.count} mot(s) — ${r.est ? 'racine apparente (Touareg)' : 'racine documentée'}">
             ${r.est ? '🌿' : '🌱'}<span class="root-tif">${escapeHtml(r.tif)}</span><span class="chip-lat">${escapeHtml(r.latin)}</span><span class="chip-count">·${r.count}</span>
         </button>`).join('');
 }
@@ -1728,7 +1548,7 @@ function toggleTheme() {
 }
 
 // Panels
-function toggleDictionary() { document.getElementById('dictionaryPanel')?.classList.toggle('active'); if (dictMode === 'roots') renderRootBrowser(); else if (dictMode === 'lex') renderLexiconBrowser(); else if (document.getElementById('dictSearch')?.value) searchDictionaryPanel(); }
+function toggleDictionary() { document.getElementById('dictionaryPanel')?.classList.toggle('active'); if (dictMode === 'roots') renderRootBrowser(); else if (document.getElementById('dictSearch')?.value) searchDictionaryPanel(); }
 function toggleFavorites() { document.getElementById('favoritesPanel')?.classList.toggle('active'); renderFavorites(); }
 function clearAllFavorites() { if(confirm('Supprimer tous les favoris ?')) { favorites = []; localStorage.setItem('izrane_favs', JSON.stringify(favorites)); renderFavorites(); showToast('Favoris effacés'); } }
 
@@ -1920,7 +1740,7 @@ function smartGenerateResponse(input) {
     if (lower.includes('merci')||lower.includes('tqadcht')||lower.includes('chokran')) 
         return 'ⵛⵓⴽⵔⴰⵏⵏ ! Avec plaisir. N\'hésitez pas à me demander d\'autres traductions.';
     if (lower.includes('aide')||lower.includes('help')) 
-        return '🔧 **Aide**\n\n• Traduction français ↔ tifinagh\n• Recherche intelligente dans tout le dictionnaire\n• Suggestions en temps réel\n• Favoris pour sauvegarder vos traductions\n• Lecture vocale 🔊 (tifinagh en voix hindi)\n• Racines en tifinagh : 🌱 documentées (Serhoual, Taïfi, Provotelle) + 🌿 apparentes (toutes les variantes)\n• Transcription tifinagh puis latine du mot pour chaque variante (ex. ⴰⵏⴰⴱⴷⵓ (anabdou))\n• Filtre « par racine » dédié dans le dictionnaire (Mots / Racines)\n• Recherche par lexique 📖 : parcourir et chercher dans chaque variante isolément (Mots / Racines / Lexiques)\n• Partage des résultats 📤\n• 🎨 Tsawer-Ai : Générateur d\'images 4K téléchargeables';
+        return '🔧 **Aide**\n\n• Traduction français ↔ tifinagh\n• Recherche intelligente dans tout le dictionnaire\n• Suggestions en temps réel\n• Favoris pour sauvegarder vos traductions\n• Lecture vocale 🔊 (tifinagh en voix hindi)\n• Racines en tifinagh : 🌱 documentées (Serhoual, Taïfi, Provotelle) + 🌿 apparentes (Touareg)\n• Transcription tifinagh puis latine du mot pour chaque variante (ex. ⴰⵏⴰⴱⴷⵓ (anabdou))\n• Filtre « par racine » dédié dans le dictionnaire (Mots / Racines)\n• Partage des résultats 📤\n• 🎨 Tsawer-Ai : Générateur d\'images 4K téléchargeables';
     
     return "❓ Aucun résultat trouvé. Essayez d'autres mots, des racines, ou consultez le dictionnaire complet (📚).\n\n🎨 Vous pouvez aussi essayer Tsawer-Ai pour créer des images !";
 }
@@ -2046,9 +1866,6 @@ function searchDictionaryPanel() {
     // 🌱 Mode « par racine » : le champ filtre les racines (vide = toutes).
     // Saisir du texte retire la sélection en cours.
     if (dictMode === 'roots') { dictRootSel = null; renderRootBrowser(); return; }
-    // 📖 Mode « par lexique » : sans sélection, le champ filtre la liste des
-    // lexiques ; avec un lexique ouvert, il cherche DANS ce lexique.
-    if (dictMode === 'lex') { renderLexiconBrowser(); return; }
     if (!isIndexReady) { 
         resultsDiv.innerHTML = '<div style="padding:20px; text-align:center;">⏳ Indexation en cours...</div>'; 
         return; 
@@ -2083,7 +1900,7 @@ let currentUrl = '';
 
 function openModalWithUrl(url, title) {
     if (!modal || !iframe) return;
-    const allowedDomains = ['nekoweb.org', 'melodyno.com', 'netlify.app', 'cat-ai.nekoweb.org', 'openstreetmap.org', 'cat-ai.neocities.org', 'quran.com', 'izrane.net' , 'chatmbr.net'];
+    const allowedDomains = ['nekoweb.org', 'melodyno.com', 'netlify.app', 'cat-ai.nekoweb.org', 'openstreetmap.org', 'cat-ai.neocities.org', 'quran.com', 'izrane.net'];
     let isValid = false;
     try {
         let host = new URL(url).hostname;
@@ -2146,7 +1963,7 @@ function handleIframeClick(e) {
 
 // ==================== INITIALISATION ====================
 function showAbout() { 
-    alert('ⵉⵣⵔⴰⵏ AI V8.3\n\n🤖 Assistant Tamazight/Tifinagh intelligent\n\n✨ Fonctionnalités :\n• Indexation complète des dictionnaires\n• 🎀 Ruban de couleur par variante : Rif, Atlas, Atlas central, Blida, Canaries, Chaoui, Mozabite, Nafusi, Siwi, Tachelhit, Tamazir\'t, Touareg, Tunisie, Zenaga\n• Recherche par mots-clés et phrases\n• Suggestions en temps réel\n• Traduction bidirectionnelle\n• Favoris et historique\n• Lecture vocale 🔊 (tifinagh en voix hindi)\n• Racines en tifinagh : 🌱 documentées (Serhoual, Taïfi, Provotelle) + 🌿 apparentes (toutes les variantes)\n• Transcription tifinagh puis latine du mot pour chaque variante (ex. ⴰⵏⴰⴱⴷⵓ (anabdou))\n• Filtre « par racine » dédié dans le dictionnaire (Mots / Racines)\n• Recherche par lexique 📖 : parcourir et chercher dans chaque variante isolément (Mots / Racines / Lexiques)\n• Partage des résultats 📤\n © 2027 Izran AI — Built with ❤️ for Tamazight'); 
+    alert('ⵉⵣⵔⴰⵏ AI v7.3\n\n🤖 Assistant Tamazight/Tifinagh intelligent\n\n✨ Fonctionnalités :\n• Indexation complète des dictionnaires\n• 🎀 Ruban de couleur par variante : Rif, Atlas, Atlas central, Blida, Canaries, Chaoui, Mozabite, Nafusi, Siwi, Tachelhit, Tamazir\'t, Touareg, Tunisie, Zenaga\n• Recherche par mots-clés et phrases\n• Suggestions en temps réel\n• Traduction bidirectionnelle\n• Favoris et historique\n• Lecture vocale 🔊 (tifinagh en voix hindi)\n• Racines en tifinagh : 🌱 documentées (Serhoual, Taïfi, Provotelle) + 🌿 apparentes (Touareg)\n• Transcription tifinagh puis latine du mot pour chaque variante (ex. ⴰⵏⴰⴱⴷⵓ (anabdou))\n• Filtre « par racine » dédié dans le dictionnaire (Mots / Racines)\n• Partage des résultats 📤\n © 2027 Izran AI — Built with ❤️ for Tamazight'); 
 }
 
 // Exports globaux
