@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zgh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test TTS Natif - Cat-Bot ⵣ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .tifinagh {
+            font-size: 24px;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            margin-bottom: 15px;
+            font-family: inherit;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            background: white;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-speak {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-speak:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-stop {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            background: #c0392b;
+        }
+        
+        .btn-list {
+            background: #3498db;
+            color: white;
+        }
+        
+        .console {
+            margin-top: 20px;
+            padding: 15px;
+            background: #1e1e1e;
+            color: #00ff00;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .console-item {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #00ff00;
+            padding-left: 10px;
+        }
+        
+        .error {
+            border-left-color: #e74c3c !important;
+            color: #e74c3c;
+        }
+        
+        .success {
+            border-left-color: #2ecc71 !important;
+            color: #2ecc71;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎤 Test TTS Natif ⵣ</h1>
+        <p class="subtitle">Web Speech API - NeckoWeb</p>
+        
+        <div class="tifinagh">
+            ⴰⵣⵓⵍ ⴼⵍⴰⵏ ⵢⵜⵎⴰ  ⵍⵔⵉⴼ
+        </div>
+        
+        <textarea id="textInput" placeholder="Tapez votre texte ici... (Tamazight, Français, Arabe)">
+Azul fellawen aytma n Lrif!
+Cat-Bot test TTS natif.
+Bonjour tout le monde.
+</textarea>
+        
+        <select id="voiceSelect">
+            <option value="">Chargement des voix...</option>
+        </select>
+        
+        <div class="buttons">
+            <button class="btn-speak" onclick="parler()">🔊 Parler</button>
+            <button class="btn-stop" onclick="arreter()">⏹ Stop</button>
+            <button class="btn-list" onclick="listerVoix()">📋 Voix</button>
+        </div>
+        
+        <div class="console" id="console">
+            <div class="console-item success">✓ Système prêt</div>
+        </div>
+    </div>
+
+    <script>
+        // Console de débogage
+        function log(message, type = 'info') {
+            const consoleDiv = document.getElementById('console');
+            const item = document.createElement('div');
+            item.className = `console-item ${type}`;
+            item.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            consoleDiv.appendChild(item);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+        }
+
+        // Vérifier le support
+        if ('speechSynthesis' in window) {
+            log('✓ Web Speech API supporté', 'success');
+        } else {
+            log('✗ Web Speech API NON supporté', 'error');
+            alert('Votre navigateur ne supporte pas la synthèse vocale');
+        }
+
+        let voices = [];
+        const voiceSelect = document.getElementById('voiceSelect');
+
+        // Charger les voix
+        function chargerVoix() {
+            voices = window.speechSynthesis.getVoices();
+            voiceSelect.innerHTML = '';
+            
+            log(`Found ${voices.length} voices`, 'info');
+            
+            // Filtrer les voix utiles
+            const voicesPrioritaires = [
+                'ar-MA', 'ar-DZ', 'ar',  // Arabe (Maroc, Algérie, général)
+                'fr-FR', 'fr',           // Français
+                'en-US', 'en'            // Anglais (fallback)
+            ];
+            
+            let voicesFiltrees = [];
+            
+            // Priorité aux voix arabes/françaises
+            voicesPrioritaires.forEach(lang => {
+                const voice = voices.find(v => v.lang.includes(lang));
+                if (voice) {
+                    voicesFiltrees.push(voice);
+                }
+            });
+            
+            // Ajouter le reste
+            voices.forEach(voice => {
+                if (!voicesFiltrees.includes(voice)) {
+                    voicesFiltrees.push(voice);
+                }
+            });
+            
+            // Remplir le select
+            voicesFiltrees.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                
+                // Marquer la voix par défaut
+                if (voice.default) {
+                    option.textContent += ' - DÉFAUT';
+                }
+                
+                voiceSelect.appendChild(option);
+            });
+            
+            log(`✓ ${voicesFiltrees.length} voix chargées`, 'success');
+        }
+
+        // Lister les voix (bouton)
+        function listerVoix() {
+            log('--- Liste des voix disponibles ---', 'info');
+            voices.forEach((voice, i) => {
+                log(`${i}: ${voice.name} [${voice.lang}] ${voice.default ? '(défaut)' : ''}`, 'info');
+            });
+        }
+
+        // Fonction principale : Parler
+        function parler() {
+            const text = document.getElementById('textInput').value.trim();
+            
+            if (!text) {
+                log('✗ Texte vide', 'error');
+                return;
+            }
+            
+            // Annuler toute lecture en cours
+            window.speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Sélectionner la voix
+            const selectedIndex = voiceSelect.value;
+            if (selectedIndex && voices[selectedIndex]) {
+                utterance.voice = voices[selectedIndex];
+                log(`Using voice: ${voices[selectedIndex].name}`, 'info');
+            }
+            
+            // Paramètres
+            utterance.rate = 1.0;  // Vitesse (0.1 à 10)
+            utterance.pitch = 1.0; // Ton (0 à 2)
+            utterance.volume = 1.0; // Volume (0 à 1)
+            
+            // Événements
+            utterance.onstart = () => {
+                log('▶ Lecture démarrée', 'success');
+            };
+            
+            utterance.onend = () => {
+                log('⏹ Lecture terminée', 'success');
+            };
+            
+            utterance.onerror = (event) => {
+                log(`✗ Erreur: ${event.error}`, 'error');
+            };
+            
+            // Lancer la lecture
+            log(`Lecture: "${text.substring(0, 50)}${text.length > 50 ? '...' : ''}"`, 'info');
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Arrêter la lecture
+        function arreter() {
+            window.speechSynthesis.cancel();
+            log('⏹ Lecture arrêtée manuellement', 'info');
+        }
+
+        // Charger les voix au démarrage
+        window.onload = () => {
+            chargerVoix();
+            
+            // Certains navigateurs chargent les voix de manière asynchrone
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = chargerVoix;
+            }
+        };
+
+        // Raccourci clavier (Espace pour parler)
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                parler();
+            }
+        });
+    </script>
+</body>
+</html>

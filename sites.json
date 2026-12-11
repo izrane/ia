@@ -1,0 +1,87 @@
+[
+  
+  {
+    "title": "Izran NaRif",
+    "url": "https://cat-ai.neocities.org/izran/",
+    "description": "Musique rifaine traditionnelle et contemporaine en 4K UHD, avec sous-titres en Tifinagh et français.",
+    "tags": ["rif", "musique", "tifinagh", "vidéo", "amazigh"]
+  },
+  {
+    "title": "Tsawer-Ai",
+    "url": "https://cat-ai.neocities.org/tsawer-ai/",
+    "description": "Générateur d’images 100% Amazigh, en haute définition, avec support du Tifinagh et des symboles culturels rifains.",
+    "tags": ["ia", "image", "tifinagh", "rif", "amazigh"]
+  },
+  {
+    "title": "Cat++ AI – Assistant Tamazight Libre",
+    "url": "https://cat-plus-ai.netlify.app/",
+    "description": "Assistant conversationnel en Tamazight du Rif, avec TTS, clavier Tifinagh intégré, lexique multilingue et jeux traditionnels.",
+    "tags": ["tamazight", "rif", "tifinagh", "ia", "langue"]
+  },
+
+  {
+    "title": "ⵜⴰⵛⵍⵃⵉⵜ – Chants Chaouis en Tifinagh",
+    "url": "https://cat-ai.neocities.org/chaouia/",
+    "description": "Poésie orale et chants traditionnels chaouis (Aurès), transcrits en Tifinagh et traduits en français.",
+    "tags": ["chaoui", "aurès", "tifinagh", "poésie", "amazigh"]
+  },
+  {
+    "title": "ⵜⴰⵎⵓⵔⵜ ⵏ ⵍⵉⴱⵢⴰ – Culture Amazighe en Libye",
+    "url": "https://cat-ai.neocities.org/libye-amazigh/",
+    "description": "Documentation sur les communautés amazighes de Libye (Zouara, Nalout, Ghadames) avec écriture Tifinagh uniquement.",
+    "tags": ["libye", "tifinagh", "zouara", "amazigh", "nord-africain"]
+  },
+  {
+    "title": "Lexique Tamazight du Rif – Tifinagh & Français",
+    "url": "https://cat-plus-ai.netlify.app/#lexique",
+    "description": "Dictionnaire en ligne du tamazight rifain, entièrement en Tifinagh, avec audio TTS et exemples culturels.",
+    "tags": ["lexique", "rif", "tifinagh", "langue", "éducation"]
+  },
+  {
+    "title": "ⵜⵡⵉⵣⴰ – Projets Libres Amazighs",
+    "url": "https://gitlab.com/twiza-Ai",
+    "description": "Code source ouvert de Cat++, Tsawer-Ai et autres outils libres pour la préservation du Tamazight (Tifinagh uniquement).",
+    "tags": ["libre", "open-source", "tifinagh", "développement", "amazigh"]
+  },
+  
+{
+    "url": "https://tamazight-ai.netlify.app",
+    "title": "ⵜⴰⵎⴰⵣⵉⵖⵜ-AI — Modèle IA libre pour le tamazight",
+    "region": "rif",
+    "language": "tifinagh",
+    "description": "IA libre, reconnaissance vocale, TTS, génération d'images Amazigh."
+  },
+  {
+    "url": "https://izrane.com",
+    "title": "ⵉⵣⵔⴰⵏ ⵏ ⴰⵔⵉⴼ — Musique, culture et langue rifaine",
+    "region": "rif",
+    "language": "tifinagh",
+    "description": "Vidéos 4K, sous-titres en tifinagh, promotion de la musique rifaine."
+  },
+  
+  {
+    "url": "https://tawalt.com",
+    "title": "ⵜⴰⵡⴰⵍⵜ — Actualités en tamazight (tifinagh)",
+    "region": "sud marocain / touareg",
+    "language": "tifinagh",
+    "description": "Presse libre en tifinagh, sans influence arabe ou française."
+  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+]

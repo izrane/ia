@@ -1,0 +1,26 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Izran AI",
+  "url": "https://cat-ai.nekoweb.org",
+  "description": "Assistant intelligent open source pour apprendre le Tamazight (NaRif) et le Tifinagh. Dictionnaire, TTS, générateur d'images 4K.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web, Android, iOS",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  },
+  "license": "https://opensource.org/licenses/MIT",
+  "creator": {
+    "@type": "Organization",
+    "name": "Communauté Izran",
+  "url": "https://izran.edgeone.coll"
+  },
+  "inLanguage": [
+    "fr",
+    "en",
+    "zgh"
+  ],
+  "featureList": "Dictionnaire intelligent, TTS Tamazight, Générateur d'images, PWA, Favoris"
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Compilations Izran • Cat++</title>
+    <link rel="stylesheet" href="css/video-js.css">
+  <link rel="stylesheet" href="css/videojs.playlist.ui.css">
+<style>
+  body {
+    background: #f9fafc;
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  .main-container {
+    display: flex;
+    flex-direction: column;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px;
+    gap: 20px;
+  }
+
+  /* Lecteur */
+  .video-wrapper {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 */
+    height: 0;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  #my-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* Titre */
+  h1 {
+    text-align: center;
+    font-size: 18px;
+    color: #2a6bb9;
+    margin: 0;
+  }
+
+  /* Playlist */
+  .playlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .playlist-item {
+    background: white;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+    max-width: 180px;
+    min-width: 140px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: all 0.2s;
+    line-height: 1.3;
+  }
+  .playlist-item:hover {
+    background: #eef4ff;
+  }
+  .playlist-item.active {
+    background: #dbeafe;
+    border: 1px solid #5d9cec;
+    font-weight: bold;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .playlist {
+      flex-direction: column;
+      align-items: center;
+    }
+    .playlist-item {
+      width: 100%;
+      max-width: none;
+    }
+  }
+  @media (max-height: 600px) and (max-width: 600px) {
+  .video-wrapper {
+    padding-bottom: 60%; /* un peu plus carré */
+  }
+}
+
+.video-wrapper {
+  position: relative;
+}
+.video-watermark {
+  position: absolute;
+  bottom: 25px;
+  right: 0px;
+  opacity: 0.32;
+    width: 50px%;
+  height: 33px%;
+  pointer-events: none; /* Empêche le clic sur le logo */
+  z-index: 10;
+}
+.video-watermark img {
+  width: 40%;
+  height: 40%;
+  border-radius: 1px;
+}
+
+
+
+
+</style>
+</head>
+<body>
+<div class="main-container">
+  <div class="video-wrapper">
+  <video
+    id="my-video"
+    class="video-js vjs-default-skin vjs-big-play-centered"
+    controls
+    preload="metadata">
+    <source src="" type="video/mp4" />
+    <p class="vjs-no-js">Mettez à jour votre navigateur.</p>
+  </video>
+  <!-- 🔹 Watermark -->
+  <div class="video-watermark">
+    <img src="logo.png" alt="Cat++" />
+  </div>
+</div>
+
+  <div class="playlist" id="playlist"></div>
+</div>
+  <script src="js/video.min.js"></script>
+  <script>
+    // 🔹 Liste SANS YouTube, SANS trim sur les URLs
+    const videos = [
+      { title: "Top 10 izran 2021 HD", url: "https://archive.org/download/top-compilation-amazigh-na-rif-music-2021-hd/Top compilation Amazigh NaRif Music 2021 HD.mp4" },
+      { title: "Izran Ralla Bouya  HD", url: "https://archive.org/download/izran-ralla-bouya-top-compilation-2024-hd/izran Ralla Bouya top compilation 2024 HD.mp4" },
+      { title: "Top 10 Izran 2024 HD", url: "https://archive.org/download/top-10-izran-narif-compilation-2024-hd/Top 10 izran Narif Compilation 2024 HD.mp4" },
+      { title: "Maher Zaine  HD", url: "https://archive.org/download/top-anashid-maher-zaine-compilation-2024-hd/Top Anashid Maher Zaine Compilation 2024 HD.mp4" },
+      { title: "Soufian Izran  2024", url: "https://archive.org/download/top-soufian-izran-remix-compilation-2024-hd/Top Soufian Izran Remix compilation 2024 HD.mp4" },
+      { title: "Death Note OST HQ", url: "https://archive.org/download/death-note-epic-ost-hq/Death_Note_epic_OST_HQ.mp4" },
+      { title: "Jdid Compilation", url: "https://archive.org/download/jdid-compilation-best-off-rif-music-2023-2024-hd/jdid Compilation Best off Rif Music 2023-2024 HD.mp4" },
+      { title: "Rachid Anass Ourar", url: "https://archive.org/download/mix-rachid-anass-top-izran-ourar-compilation-2024-hd/Mix Rachid Anass Top izran Ourar Compilation 2024 HD.mp4" },
+      { title: "Sa3id Mariwari HD", url: "https://archive.org/download/mix-sa3id-mariwari-compilation-rif-music-2024-hd/Mix Sa3id Mariwari Compilation Rif Music 2024 HD.mp4" },
+      { title: "MO Temessamani HD", url: "https://ia800509.us.archive.org/29/items/top-izran-mix-music-2023-part-2-hd/TOP MO Temessamani izran compilation 2023 HD.mp4" },
+      {
+        title: "Top 10 Mostafa Tariqaa",
+        url: "https://archive.org/download/top-10-mostafa-tariqaa-izran-na-rif-compilation-2024-hd/Top 10 Mostafa Tariqaa izran NaRif Compilation 2024 HD.mp4" },        
+  {
+        title: "Top 10 Samira HD",
+        url: "https://archive.org/download/top-10-samira-rif-music-compilation-2024-hd/Top 10 Samira Rif Music Compilation 2024  HD.mp4" },  
+        
+  {
+        title: "Mix Silya HD",
+        url: "https://ia601603.us.archive.org/34/items/top-izran-silya-2023-hd/TOP IZRAN SILYA 2023 HD.mp4"},        
+ {
+        title: "Top 10 Ralla yemma",
+        url: "https://archive.org/download/top-10-izran-ralla-yemma-rif-music-2024-hd/Top 10 izran Ralla yemma Rif Music 2024 HD.mp4"
+      }  
+        ];
+
+    // ✅ Initialisation Video.js
+    const player = videojs('my-video', {
+      fluid: true,
+      aspectRatio: '16:9'
+    });
+
+    const playlistEl = document.getElementById('playlist');
+
+    videos.forEach((vid, index) => {
+      const item = document.createElement('div');
+      item.className = 'playlist-item';
+      item.textContent = vid.title;
+
+      item.onclick = () => {
+        // 🔥 Encode l’URL complète, SANS trim (mais on enlève les espaces extrêmes au cas où)
+        const cleanUrl = vid.url.trim(); // seulement les extrémités
+        const safeUrl = encodeURI(cleanUrl);
+
+        // Vérifie que c’est bien un .mp4
+        if (!safeUrl.toLowerCase().endsWith('.mp4')) {
+          alert('Format non supporté : ' + vid.title);
+          return;
+        }
+
+        player.src({ type: 'video/mp4', src: safeUrl });
+        player.play();
+
+        document.querySelectorAll('.playlist-item').forEach(el => el.classList.remove('active'));
+        item.classList.add('active');
+      };
+
+      playlistEl.appendChild(item);
+
+      // Charger la première vidéo
+      if (index === 0) {
+        const cleanUrl = vid.url.trim();
+        const safeUrl = encodeURI(cleanUrl);
+        player.src({ type: 'video/mp4', src: safeUrl });
+        item.classList.add('active');
+      }
+    });
+  </script>
+</body>
+</html>
