@@ -1,1 +1,21 @@
+User-agent: *
+Allow: /
+Sitemap: https://cat-ai.nekoweb.org/sitemap.xml
 
+# Exclure les iframes et outils externes
+Disallow: /tsawer-ai/
+Disallow: /jeux/
+Disallow: /sw.js
+
+# Crawl delay pour les bots respectueux
+Crawl-delay: 1
+
+# Bots spécifiques encourageant l'open source
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: MojeekBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
